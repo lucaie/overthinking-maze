@@ -46,7 +46,7 @@ const CFG = {
   shiftPlan: [false, true, false, true],   // shift order, night = true: day, night, day, night (DNDN)
   shiftMs: 180000,         // each shift lasts 3 minutes (as many rounds as you like)
   shiftWarnMs: [60000, 30000],   // shift-clock warnings (pop-up; clock gold then blinking red)
-  bankSize: 40,            // fixed mines shared by all players (matched across shifts by problem_id)
+  bankSize: 60,            // fixed mines shared by all players (first 40 = the v3 bank); used by day shifts, replayed at night
   bankSeed: 2026,
   demoRounds: 3,
 
