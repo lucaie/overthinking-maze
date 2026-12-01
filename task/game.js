@@ -385,7 +385,9 @@ function exitDemo(note) {
 async function end() {
   clearTimers(); stopClock(); phase = 'end'; show(['end']);
   $('endGold').textContent = total; $('endCode').textContent = pid; showSummary();
-  const me = { player: pid, session: sessionId, gold: total, name: '', counts: deviceSession === 1 };
+  // leaderboard: the first FINISHED game on this device counts (an accidental refresh doesn't lock someone out)
+  const d = deviceInfo(), firstFinished = !(d.finished > 0); d.finished = (d.finished || 0) + 1; saveDevice(d);
+  const me = { player: pid, session: sessionId, gold: total, name: '', counts: firstFinished };
   sendSummary({ player: pid, session: sessionId, device_session: deviceSession, first_session: me.counts, gold: total, rounds: log.filter(r => r.block !== 'practice').length, version: CFG.version, name: '' });
   $('boardBody').innerHTML = '<tr><td colspan="3">Loading the leaderboard…</td></tr>';
   let top = await fetchTop(); renderBoard(top, me);
@@ -396,6 +398,9 @@ async function end() {
     renderBoard(top, me); $('nameNote').textContent = 'You\'re on the board as "' + nm + '".';
   };
 }
+
+// Warn before refreshing / closing mid-game (finished rounds are already saved; this prevents accidental exits)
+window.addEventListener('beforeunload', e => { if (!demo && !['intro', 'end'].includes(phase)) { e.preventDefault(); e.returnValue = ''; } });
 
 $('startBtn').onclick = start; $('demoBtn').onclick = startDemo; $('exitBtn').onclick = () => exitDemo('Demo exited. Nothing was saved.');
 $('verNote').textContent = 'Game version ' + CFG.version;

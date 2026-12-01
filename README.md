@@ -22,11 +22,12 @@ Current version: **v3.2-mine** (`task/`). Play it at https://lucaie.github.io/ov
 - **Practice:** 4 day rounds (calibrate the lantern), then 2 night rounds.
 - **Two 5-minute shifts** (day / night, random order), as many rounds as you like. A big shift clock warns at 1 minute and 30 seconds left.
 - **Matched mines:** shifts use a fixed bank of **40 mines (M01–M40, same for every player, 20 similar + 20 different)**, in one shuffled order per player used in both shifts. Each shift shows a mine rotated/mirrored differently and with the A/B/C letters reshuffled, so the two copies look different but match by `problem_id`. Practice mines are random.
-- **End:** total gold, **surprise leaderboard** (top 10, first game per device only; optional miner name), summary, the player's code. No leaderboard is mentioned before the end, to avoid competitive pressure during play.
+- **End:** total gold, **surprise leaderboard** (top 10, first *finished* game per device only; optional miner name), summary, the player's code. No leaderboard is mentioned before the end, to avoid competitive pressure during play.
 - About 12 minutes. **Demo mode** (3 rounds, nothing saved).
 
 ## Data
 - **ID:** a random code made once per browser (e.g. `K7Q2-M9XA`); no personal data. `device_session` = 1 for the first game on that device.
+- Leaving or refreshing mid-game triggers the browser's "leave site?" warning. Rounds already finished are saved either way; games without a `leaderboard` row are unfinished (flag them in the analysis).
 - Each round is **sent automatically to a Google Sheet** (`submitUrl` in `config.js`; setup in [`sheet/SETUP.md`](sheet/SETUP.md)) and saved in the browser as a backup.
 
 One CSV row per round. Key columns:
