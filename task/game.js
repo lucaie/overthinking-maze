@@ -117,7 +117,7 @@ function endDrill(by) {
 function choose(n) {
   if (phase !== 'pick') return;
   T.chosen = n; T.tChoice = now(); clearTimers(); setChoices(false); phase = 'conf'; render();
-  $('conf').classList.add('on'); msg.textContent = 'How sure are you that you picked the best tunnel?';
+  $('conf').classList.add('on'); msg.textContent = '';
 }
 
 function rate(k) { if (phase !== 'conf') return; T.confidence = k; T.tConf = now(); $('conf').classList.remove('on'); finish(); }
@@ -194,13 +194,14 @@ function setDark(f) {   // f = lantern oil left (1 full, 0 empty). Only the rock
   g.setAttribute('r', (W * (0.35 + 0.75 * f)).toFixed(0)); e.setAttribute('stop-opacity', T && T.night ? (0.88 * (1 - f) + 0.1).toFixed(2) : '0');
 }
 
-function spotSVG(x, y, v, state) {
-  if (state === 'hidden') return `<circle cx="${x}" cy="${y}" r="14" fill="${COL.rock}" stroke="${COL.rockEdge}" stroke-width="2"/><text x="${x}" y="${y + 5}" text-anchor="middle" class="q">?</text>`;
-  if (state === 'drilling') return `<circle cx="${x}" cy="${y}" r="14" fill="${COL.rock}" stroke="${COL.gold}" stroke-width="2.5" stroke-dasharray="6 5" class="${RM ? '' : 'spin'}"/>`;
+function spotSVG(x, y, v, state) {   // art lives in the <svg class="sprites"> symbols in index.html
+  const use = (id, sz, dx = 0, dy = 0) => `<use href="#${id}" x="${x - sz / 2 + dx}" y="${y - sz / 2 + dy}" width="${sz}" height="${sz}"/>`;
+  if (state === 'hidden') return use('hidden', 34) + `<text x="${x}" y="${y + 5}" text-anchor="middle" class="q">?</text>`;
+  if (state === 'drilling') return use('hidden', 34) + `<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="${COL.gold}" stroke-width="2.5" stroke-dasharray="6 5" class="${RM ? '' : 'spin'}"/>`;
   const lab = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
-  if (v > 0) return `<path d="M${x - 14} ${y + 3} L${x - 8} ${y - 11} L${x + 4} ${y - 14} L${x + 14} ${y - 4} L${x + 11} ${y + 10} L${x - 4} ${y + 13} Z" fill="${COL.gold}" stroke="#fff3c4" stroke-width="1.5"/><text x="${x}" y="${y + 5}" text-anchor="middle" class="val">${lab}</text>`;
-  if (v < 0) return `<circle cx="${x}" cy="${y}" r="14.5" fill="${COL.hard}" stroke="#c07a5e" stroke-width="1.5"/><text x="${x}" y="${y + 5}" text-anchor="middle" class="val light">${lab}</text><rect x="${x + 8}" y="${y - 17}" width="5" height="9" rx="1.5" fill="#e0603a"/><path d="M${x + 10.5} ${y - 17} q2 -4 4 -3" stroke="#f2c14e" stroke-width="1.3" fill="none"/>`;
-  return `<circle cx="${x}" cy="${y}" r="14" fill="${COL.zero}" stroke="#b3aa9e" stroke-width="1.5"/><text x="${x}" y="${y + 5}" text-anchor="middle" class="val">0</text>`;
+  if (v > 0) return use('nugget', 38) + `<text x="${x}" y="${y + 5}" text-anchor="middle" class="val">${lab}</text>`;
+  if (v < 0) return use('boulder', 36) + `<use href="#dynamite" x="${x + 5}" y="${y - 25}" width="15" height="19"/><text x="${x}" y="${y + 6}" text-anchor="middle" class="val light">${lab}</text>`;
+  return use('pebble', 32) + `<text x="${x}" y="${y + 5}" text-anchor="middle" class="val stone">0</text>`;
 }
 
 function render(hover) {
