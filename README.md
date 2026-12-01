@@ -19,11 +19,11 @@ Current version: **v4-mine** (`task/`). Play it at https://lucaie.github.io/over
 
 ## Session
 - Intro + **2-question comprehension check** (attempts logged).
-- **Practice:** 4 day rounds (calibrate the lantern), then 2 night rounds.
-- **Four 3-minute shifts: day, night, day, night (DNDN)**, as many rounds as you like. Each night lantern is recalibrated from the day shift just before it, so it follows learning. Analysis: N1 vs the mean of D1 and D2; N2 vs D2 adjusted for the D1→D2 trend. A big shift clock warns at 1 minute and 30 seconds left. (v3.x: two 5-minute shifts in random order, lantern from practice.)
+- **Practice:** 4 day rounds (calibrate the practice lantern), then 1 night round.
+- **Four 2.5-minute shifts: day, night, day, night (DNDN)**, as many rounds as you like. Each night lantern is recalibrated from the day shift just before it, so it follows learning. Analysis: N1 vs the mean of D1 and D2; N2 vs D2 adjusted for the D1→D2 trend. A big shift clock warns at 1 minute and 30 seconds left. (v3.x: two 5-minute shifts in random order, lantern from practice.)
 - **Matched mines:** shifts use a fixed bank of **60 mines (M01–M60, same for every player, 30 similar + 30 different; M01–M40 = the v3 bank)**, in one shuffled order per player. Day shifts take fresh bank mines (day 2 never repeats day 1); each night shift replays the previous day shift's mines in a reshuffled order, then gets random unmatched mines (`problem_id` = X). The two copies are rotated/mirrored differently with the A/B/C letters reshuffled, so they look different but match by `problem_id` (`mine_copy` = 1st / 2nd time seen). Practice mines are random.
 - **End:** total gold, **surprise leaderboard** (top 10, first *finished* game per device only; optional miner name), summary, the player's code. No leaderboard is mentioned before the end, to avoid competitive pressure during play.
-- About 15 minutes. Hidden links for testing: **`?demo`** shows a demo button (3 rounds, nothing saved); **`?endtest`** previews the end screen with the real leaderboard (saves nothing).
+- About 12 minutes. Hidden links for testing: **`?demo`** shows a demo button (3 rounds, nothing saved); **`?endtest`** previews the end screen with the real leaderboard (saves nothing).
 
 ## Data
 - **ID:** a random code made once per browser (e.g. `K7Q2-M9XA`); no personal data. `device_session` = 1 for the first game on that device.

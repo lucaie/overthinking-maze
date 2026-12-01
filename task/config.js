@@ -42,9 +42,9 @@ const CFG = {
 
   // --- Session ---
   practiceDay: 4,          // day-shift practice rounds (also measure natural drilling time)
-  practiceNight: 2,        // night-shift practice rounds
+  practiceNight: 1,        // night-shift practice rounds
   shiftPlan: [false, true, false, true],   // shift order, night = true: day, night, day, night (DNDN)
-  shiftMs: 180000,         // each shift lasts 3 minutes (as many rounds as you like)
+  shiftMs: 150000,         // each shift lasts 2.5 minutes (as many rounds as you like)
   shiftWarnMs: [60000, 30000],   // shift-clock warnings (pop-up; clock gold then blinking red)
   bankSize: 60,            // fixed mines shared by all players (first 40 = the v3 bank); used by day shifts, replayed at night
   bankSeed: 2026,
