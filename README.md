@@ -23,7 +23,7 @@ Current version: **v3.2-mine** (`task/`). Play it at https://lucaie.github.io/ov
 - **Two 5-minute shifts** (day / night, random order), as many rounds as you like. A big shift clock warns at 1 minute and 30 seconds left.
 - **Matched mines:** shifts use a fixed bank of **40 mines (M01–M40, same for every player, 20 similar + 20 different)**, in one shuffled order per player used in both shifts. Each shift shows a mine rotated/mirrored differently and with the A/B/C letters reshuffled, so the two copies look different but match by `problem_id`. Practice mines are random.
 - **End:** total gold, **surprise leaderboard** (top 10, first *finished* game per device only; optional miner name), summary, the player's code. No leaderboard is mentioned before the end, to avoid competitive pressure during play.
-- About 12 minutes. **Demo mode** (3 rounds, nothing saved).
+- About 12 minutes. Hidden links for testing: **`?demo`** shows a demo button (3 rounds, nothing saved); **`?endtest`** previews the end screen with the real leaderboard (saves nothing).
 
 ## Data
 - **ID:** a random code made once per browser (e.g. `K7Q2-M9XA`); no personal data. `device_session` = 1 for the first game on that device.
