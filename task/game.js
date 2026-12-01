@@ -188,7 +188,7 @@ function buildBoard() {
   boardHalf = Math.max(5.3, ext + 1.4) * S;
   svg.setAttribute('viewBox', `${c[0] - boardHalf} ${c[1] - boardHalf} ${2 * boardHalf} ${2 * boardHalf}`);
   svg.innerHTML = `<defs><radialGradient id="lamp" gradientUnits="userSpaceOnUse" cx="${c[0]}" cy="${c[1]}" r="${W}">`
-    + DARK_STEPS.map(([o], k) => `<stop id="ls${k}" offset="${o}" stop-color="${k < 2 ? '#ff9a2e' : '#000'}" stop-opacity="0"/>`).join('') + `</radialGradient></defs>`
+    + DARK_STEPS.map(([o], k) => `<stop id="ls${k}" offset="${o}" stop-color="${k < 1 ? '#ff9a2e' : '#000'}" stop-opacity="0"/>`).join('') + `</radialGradient></defs>`
     + `<rect x="${-M}" y="${-M}" width="${W + 2 * M}" height="${W + 2 * M}" fill="url(#dirt)" shape-rendering="crispEdges"/>`
     + `<rect id="dark" x="${-M}" y="${-M}" width="${W + 2 * M}" height="${W + 2 * M}" fill="url(#lamp)"/><g id="tun"></g><g id="fx"></g>`;
 }
@@ -196,9 +196,14 @@ function buildBoard() {
 let darkF = 1;
 function setDark(f) {   // f = lantern oil left (1 full, 0 empty). Only the rock darkens; tunnels and spots sit above it.
   darkF = f; const g = svg.querySelector('#lamp'); if (!g) return;
-  const night = T && T.night, a = night ? .9 * (1 - f) + .12 : 0;
-  g.setAttribute('r', (boardHalf * (0.95 + 1.6 * f)).toFixed(0));
-  DARK_STEPS.forEach(([, lv], k) => { const st = svg.querySelector('#ls' + k); if (st) st.setAttribute('stop-opacity', (k < 2 ? (night ? .1 : 0) : a * lv).toFixed(2)); });
+  // darkens early (not just at the very end) and the lit circle shrinks to a small pool around the camp
+  const night = T && T.night, used = 1 - f, a = night ? .12 + .88 * Math.pow(used, .55) : 0;
+  g.setAttribute('r', (boardHalf * (0.5 + 2.05 * Math.pow(f, .85))).toFixed(0));
+  DARK_STEPS.forEach(([, lv], k) => {
+    const st = svg.querySelector('#ls' + k); if (!st) return;
+    const op = !night ? 0 : k === 0 ? .08 : k === 1 ? .45 * used * a : a * lv;   // centre dims too as the oil runs out
+    st.setAttribute('stop-opacity', op.toFixed(2));
+  });
 }
 
 const SPRITE = 35;   // spot sprite size inside a 40-unit cell
