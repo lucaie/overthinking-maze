@@ -2,23 +2,24 @@
  * Google Apps Script for the Gold Mine game. Setup steps: sheet/SETUP.md
  *  - POST {type:'round', ...}   -> one row in the "data" tab (new columns are added automatically)
  *  - POST {type:'summary', ...} -> one row per game in the "leaderboard" tab (updated if the player adds a name)
- *  - GET  ?top=10               -> JSON {top:[{player, session, name, gold}]}, first game per device only
+ *  - GET  ?top=10               -> JSON {top:[{player, session, name, gold}]}, first finished game per device only
+ *
+ * v2 (built for many simultaneous players): round rows are appended WITHOUT a lock (appendRow is safe
+ * when several happen at once) using a cached header; the lock is only taken when a new column must be
+ * added to the header, and for leaderboard updates (once or twice per game).
  */
 const DATA = 'data', BOARD = 'leaderboard';
 
 function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);                                     // several players at once: one write at a time
   try {
     const row = JSON.parse(e.postData.contents);
     const type = row.type || 'round'; delete row.type;
     row.received_at = new Date().toISOString();
-    if (type === 'summary') upsertSummary(row); else appendRow(sheet(DATA), row);
+    if (type === 'summary') withLock(() => upsertSummary(row));
+    else appendRound(row);
     return ContentService.createTextOutput('ok');
   } catch (err) {
     return ContentService.createTextOutput('error: ' + err);
-  } finally {
-    lock.releaseLock();
   }
 }
 
@@ -34,13 +35,22 @@ function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify({ top: top })).setMimeType(ContentService.MimeType.JSON);
 }
 
+function withLock(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
 function sheet(name) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   return ss.getSheetByName(name) || ss.insertSheet(name);
 }
 
-function header(sh, keys) {
-  let head = sh.getLastRow() ? sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0] : [];
+function readHeader(sh) { return sh.getLastRow() ? sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String) : []; }
+
+// add any missing columns to the header (call inside the lock)
+function extendHeader(sh, keys) {
+  let head = readHeader(sh);
   const missing = keys.filter(k => !head.includes(k));
   if (missing.length) { head = head.concat(missing); sh.getRange(1, 1, 1, head.length).setValues([head]); }
   return head;
@@ -49,13 +59,19 @@ function header(sh, keys) {
 // store as text so values like JSON lists or "true" are kept exactly
 const cell = v => (v === undefined || v === null) ? '' : "'" + String(v);
 
-function appendRow(sh, row) {
-  const head = header(sh, Object.keys(row));
-  sh.appendRow(head.map(h => cell(row[h])));
+function appendRound(row) {
+  const sh = sheet(DATA), cache = CacheService.getScriptCache(), keys = Object.keys(row);
+  let head = JSON.parse(cache.get('dataHeader') || 'null');
+  if (!head || keys.some(k => !head.includes(k))) {
+    head = readHeader(sh);
+    if (keys.some(k => !head.includes(k))) head = withLock(() => extendHeader(sh, keys));   // rare: new columns
+    cache.put('dataHeader', JSON.stringify(head), 21600);
+  }
+  sh.appendRow(head.map(h => cell(row[h])));   // no lock: appendRow is safe with simultaneous writes
 }
 
 function upsertSummary(row) {
-  const sh = sheet(BOARD), head = header(sh, Object.keys(row));
+  const sh = sheet(BOARD), head = extendHeader(sh, Object.keys(row));
   const vals = sh.getDataRange().getValues(), pc = head.indexOf('player'), sc = head.indexOf('session');
   for (let i = 1; i < vals.length; i++) {
     if (String(vals[i][pc]) === String(row.player) && String(vals[i][sc]) === String(row.session)) {
