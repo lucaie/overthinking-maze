@@ -2,12 +2,13 @@
 // GAME: session plan, round flow, drawing, animations and input.
 // Session: intro + check -> practice (day, then night) -> shift 1 -> shift 2 (day/night, random order) -> end.
 // Round phases: ready -> drill -> pick -> conf -> dig -> feedback
-//   drill: test-drill spots (1 s each). Click camp again ("done") to stop. Night: also ends when the lantern dies.
+//   drill: test-drill spots (1 s each). DONE button in the panel (or Space) to stop. Night: also ends when the lantern dies.
+//   The board is for drilling only; DONE and the pick happen in the panel (no accidental clicks).
 //   pick:  CFG.pickMs to choose a tunnel (same in both shifts); no pick = 0 gold.
 // Loaded last (after config.js, maze.js, data.js).
 // ============================================================
 const S = 40, MARGIN = 44, svg = $('svg'), msg = $('msg');
-const DONE_DELAY_MS = 1000;   // camp turns into "done" after the first drill or this long (no double-click skips)
+const DONE_DELAY_MS = 1000;   // DONE becomes available after the first drill or this long
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COL = { gold: '#ffc83d' };
 
@@ -50,7 +51,7 @@ function runSegment() {
 function showBreak(s) {
   clearTimers(); stopClock(); phase = 'break'; show(['brk']);
   const mins = CFG.shiftMs % 60000 ? `${Math.round(CFG.shiftMs / 1000)} seconds` : `${CFG.shiftMs / 60000} minutes`, lamp = `${dlMs / 1000} seconds`;
-  const day = 'The mine\'s <b>electric lights are on</b>. Drill as many spots as you like, then click your camp (<b>done</b>).';
+  const day = 'The mine\'s <b>electric lights are on</b>. Drill as many spots as you like, then press <b>DONE</b>.';
   const night = `The <b>power is out</b>. Your lantern has oil for about <b>${lamp}</b> of drilling per round. As it burns down the mine gets darker, and when it runs out you can't drill anymore.`;
   const pick = ` Then you have <b>${(s.kind === 'break' && s.id === 'shift' ? CFG.pickMs : CFG.pickPracticeMs) / 1000} seconds</b> to pick a tunnel.`;
   const T_ = { practiceDay: ['PRACTICE · DAY', `${CFG.practiceDay} practice rounds. ${day}${pick}`, 'bulb'],
@@ -95,16 +96,16 @@ function newRound() {
   T = { block: s.kind === 'shift' ? 'shift' + s.part : 'practice', night, prob, paths, clicks: [], leaders: [], t0: null, tDrillEnd: null, drillEnd: '',
     tChoice: null, chosen: null, confidence: null, pickTimedOut: false, revealing: null, away: [], awayStart: null, tShown: now(), dug: -1 };
   phase = 'ready'; buildBoard(); render(); setDark(1); status();
-  setChoices(false); $('nextBtn').classList.add('hide'); $('conf').classList.remove('on'); $('result').className = 'result';
+  setChoices(false); $('nextBtn').classList.add('hide'); $('doneBtn').classList.add('hide'); $('conf').classList.remove('on'); $('result').className = 'result';
   $('game').classList.toggle('night', night);
   const prac = s.kind === 'practice' ? `Practice ${segRound + 1} of ${s.nights.length}. ` : '';
   msg.innerHTML = prac + (night ? 'Night shift: your lantern is full. ' : 'Day shift: the lights are on. ') + 'Click your <b>camp</b> (START) to begin.';
 }
 
 function startDrill() {
-  T.tReady = now(); T.t0 = T.tReady; T.doneReady = false; phase = 'drill'; render();
+  T.tReady = now(); T.t0 = T.tReady; T.doneReady = false; phase = 'drill'; $('doneBtn').classList.remove('hide'); render();
   later(() => { if (phase === 'drill' && !T.doneReady) { T.doneReady = true; render(); } }, DONE_DELAY_MS);
-  msg.innerHTML = 'Click spots to <b>test-drill</b> them (each takes a moment). Click your camp (<b>done</b>) when you\'re ready to pick.';
+  msg.innerHTML = 'Click spots to <b>test-drill</b> them (each takes a moment). Press <b>DONE</b> (or Space) when you\'re ready to pick.';
   if (T.night) {
     $('timer').classList.add('on'); const end = T.t0 + dlMs;
     const tick = () => {
@@ -127,11 +128,11 @@ function endDrill(by) {
   if (phase !== 'drill') return;
   if (T.revealing) { T.clicks.pop(); T.revealing = null; }       // the lantern died mid-drill: that spot stays hidden
   T.tDrillEnd = now(); T.drillEnd = by; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = [];
-  $('timer').classList.remove('on'); $('fx').innerHTML = '';
+  $('timer').classList.remove('on'); $('doneBtn').classList.add('hide'); $('fx').innerHTML = '';
   if (T.night) setDark(by === 'lantern' ? 0 : Math.max(0.15, darkF));
   phase = 'pick'; render(); setChoices(true);
   const pm = pickMs();
-  msg.innerHTML = (by === 'lantern' ? '<b>Your lantern ran out.</b> ' : '') + `Pick a tunnel (click it, or <b>A</b> / <b>B</b> / <b>C</b>) within <b>${pm / 1000}s</b>.`;
+  msg.innerHTML = (by === 'lantern' ? '<b>Your lantern ran out.</b> ' : '') + `Pick a tunnel with the <b>A</b> / <b>B</b> / <b>C</b> buttons (or keys) within <b>${pm / 1000}s</b>.`;
   $('pickbar').classList.add('on'); const end = T.tDrillEnd + pm;
   const tick = () => { const left = Math.max(0, end - now()); $('pbar').style.width = (left / pm * 100) + '%'; $('pickbar').classList.toggle('warn', left <= CFG.pickWarnMs); if (phase === 'pick' && left > 0) raf = requestAnimationFrame(tick); }; tick();
   later(() => { if (phase === 'pick') { T.pickTimedOut = true; finish(); } }, pm);
@@ -261,7 +262,7 @@ function render(hover) {
   PATHS.forEach(n => {
     const p = T.paths[n], chosen = T.chosen === n, hi = hover === n || ((phase === 'conf' || digging) && chosen);
     const col = fb && chosen ? (n === T.best ? '#3fdc5a' : '#ff4d4d') : hi ? '#ffc83d' : dark ? '#6b4426' : '#a8693a';
-    p.cells.forEach(c => { const [x0, y0] = cellXY(c); floor += `<rect data-p="${n}" x="${x0}" y="${y0}" width="${S}" height="${S}" fill="url(#floor)" style="cursor:${phase === 'pick' ? 'pointer' : 'default'}"/>`; edges += edgeRects(c, k => k === '0,0' || sets[n].has(k), col, hi || (fb && chosen) ? 4 : 3); });
+    p.cells.forEach(c => { const [x0, y0] = cellXY(c); floor += `<rect data-p="${n}" x="${x0}" y="${y0}" width="${S}" height="${S}" fill="url(#floor)" style="cursor:default"/>`; edges += edgeRects(c, k => k === '0,0' || sets[n].has(k), col, hi || (fb && chosen) ? 4 : 3); });
   });
   edges += edgeRects([0, 0], any, '#a8693a');
   h += `<g shape-rendering="crispEdges">${floor}${edges}</g>`;
@@ -272,23 +273,24 @@ function render(hover) {
       const shown = p.shown[i] || fb || (mineDig && i <= T.dug);
       const state = drilling ? 'drilling' : shown ? 'shown' : 'hidden';
       const op = dark && !p.shown[i] ? .5 : fb && T.chosen && n !== T.chosen && !p.shown[i] ? .8 : 1;
-      h += `<g data-p="${n}" data-i="${i}" opacity="${op}" style="cursor:${(phase === 'drill' && !shown && !T.revealing) || phase === 'pick' ? 'pointer' : 'default'}" class="${(p.shown[i] && phase === 'drill' && !RM) || (mineDig && i === T.dug) ? 'flip' : ''}">${spotSVG(x, y, p.vals[i], state)}</g>`;
+      h += `<g data-p="${n}" data-i="${i}" opacity="${op}" style="cursor:${phase === 'drill' && !shown && !T.revealing ? 'pointer' : 'default'}" class="${(p.shown[i] && phase === 'drill' && !RM) || (mineDig && i === T.dug) ? 'flip' : ''}">${spotSVG(x, y, p.vals[i], state)}</g>`;
     });
     // tunnel letter in a pixel tag just past the last spot
     const a = p.cells[p.cells.length - 1], b = p.cells[p.cells.length - 2] || [0, 0], dx = a[0] - b[0], dy = a[1] - b[1], [ax, ay] = px(a), lx = ax + dx * 34, ly = ay + dy * 34;
     const best = fb && n === T.best;
-    h += `<g data-p="${n}" shape-rendering="crispEdges" style="cursor:${phase === 'pick' ? 'pointer' : 'default'}"><rect x="${lx - 13}" y="${ly - 13}" width="26" height="26" fill="${best ? '#3fdc5a' : '#1a0f08'}"/><rect x="${lx - 10}" y="${ly - 10}" width="20" height="20" fill="none" stroke="${best ? '#1a0f08' : '#ffc83d'}" stroke-width="2"/></g>`
+    h += `<g data-p="${n}" shape-rendering="crispEdges" style="cursor:default"><rect x="${lx - 13}" y="${ly - 13}" width="26" height="26" fill="${best ? '#3fdc5a' : '#1a0f08'}"/><rect x="${lx - 10}" y="${ly - 10}" width="20" height="20" fill="none" stroke="${best ? '#1a0f08' : '#ffc83d'}" stroke-width="2"/></g>`
       + `<text x="${lx}" y="${ly + 6}" text-anchor="middle" class="lab${best ? ' dark' : ''}">${n}</text>`;
   });
   // camp: tent; START (gold, blinking) before drilling, DONE (green, blinking) once you may stop
-  const start = phase === 'ready', done = phase === 'drill' && T.doneReady && !T.revealing, live = start || done, [cx0, cy0] = cellXY([0, 0]);
-  const fcol = start ? '#ffc83d' : '#3fdc5a';
+  const start = phase === 'ready', live = start, [cx0, cy0] = cellXY([0, 0]);
+  const fcol = '#ffc83d';
   h += `<g data-start="1" style="cursor:${live ? 'pointer' : 'default'}"><rect x="${cx0}" y="${cy0}" width="${S}" height="${S}" fill="transparent"/>`
     + `<use href="#tent" x="${st[0] - 16}" y="${st[1] - 9}" width="32" height="18"/>`
     + (live ? `<g class="${RM ? '' : 'pulse'}" shape-rendering="crispEdges"><rect x="${cx0 - 3}" y="${cy0 - 3}" width="${S + 6}" height="${S + 6}" fill="none" stroke="${fcol}" stroke-width="4"/></g>`
-      + `<g shape-rendering="crispEdges"><rect x="${st[0] - 26}" y="${cy0 + S + 4}" width="52" height="16" fill="${fcol}"/></g><text x="${st[0]}" y="${cy0 + S + 16}" text-anchor="middle" class="tag" fill="#1a0f08" style="fill:#1a0f08">${start ? 'START' : 'DONE'}</text>` : '')
+      + `<g shape-rendering="crispEdges"><rect x="${st[0] - 26}" y="${cy0 + S + 4}" width="52" height="16" fill="${fcol}"/></g><text x="${st[0]}" y="${cy0 + S + 16}" text-anchor="middle" class="tag" fill="#1a0f08" style="fill:#1a0f08">START</text>` : '')
     + `</g>`;
   tun.innerHTML = h;
+  $('doneBtn').disabled = !(phase === 'drill' && T.doneReady && !T.revealing);
 }
 
 // --- Effects (in #fx, above everything) ---
@@ -330,21 +332,11 @@ function showTotals() {   // feedback: totals on the buttons. Yours solid green 
 
 // ---------- Input ----------
 svg.addEventListener('click', e => {
-  if (e.target.closest('[data-start]')) {
-    if (phase === 'ready') return startDrill();
-    if (phase === 'drill' && T.doneReady && !T.revealing) return endDrill('done');
-    return;
-  }
-  if (phase === 'pick') { const t = e.target.closest('[data-p]'); if (t) choose(t.dataset.p); return; }
+  if (e.target.closest('[data-start]')) { if (phase === 'ready') startDrill(); return; }
   const g = e.target.closest('g[data-i]'); if (!g || phase !== 'drill' || T.revealing) return;   // only spots can be drilled
   const n = g.dataset.p, i = +g.dataset.i; if (!T.paths[n].shown[i]) drill(n, i);
 });
-let hoverP = null;
-svg.addEventListener('mousemove', e => {
-  if (phase !== 'pick') return; const t = e.target.closest('[data-p]'), n = t ? t.dataset.p : null;
-  if (n !== hoverP) { hoverP = n; render(n); }
-});
-svg.addEventListener('mouseleave', () => { if (phase === 'pick' && hoverP) { hoverP = null; render(); } });
+$('doneBtn').onclick = () => { if (phase === 'drill' && T.doneReady && !T.revealing) endDrill('done'); };
 PATHS.forEach(n => {
   const b = $('ch' + n); b.onclick = () => choose(n);
   b.onmouseenter = () => { if (phase === 'pick') render(n); }; b.onmouseleave = () => { if (phase === 'pick') render(); };
@@ -353,6 +345,7 @@ $('confBtns').innerHTML = CFG.confScale.map(k => `<button data-k="${k}">${k}</bu
 $('confLo').textContent = CFG.confLabels[0]; $('confHi').textContent = CFG.confLabels[1];
 $('confBtns').addEventListener('click', e => { const b = e.target.closest('button'); if (b) rate(+b.dataset.k); });
 document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && phase === 'drill') { e.preventDefault(); if (T.doneReady && !T.revealing) endDrill('done'); return; }
   if (phase === 'conf' && CFG.confScale.includes(+e.key)) rate(+e.key);
   else if (phase === 'pick' && PATHS.includes(e.key.toUpperCase())) choose(e.key.toUpperCase());
 });
