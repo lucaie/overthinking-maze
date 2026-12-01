@@ -6,7 +6,7 @@
 // After a change, bump `version` so the CSV shows which rules a round was played under.
 // ============================================================
 const CFG = {
-  version: 'v3.1-mine',
+  version: 'v3.2-mine',
 
   // --- Data: rounds + leaderboard go here (Google Apps Script web-app URL). Empty = local only.
   submitUrl: 'https://script.google.com/macros/s/AKfycbz_SbOh7OxDwT05wAmCnKTqZDFfKETDCZwrtf9Drnm-4Qz6xS5nz8f22L0Nv7Y1KDhF/exec',
@@ -39,7 +39,10 @@ const CFG = {
   // --- Session ---
   practiceDay: 4,          // day-shift practice rounds (also measure natural drilling time)
   practiceNight: 2,        // night-shift practice rounds
-  shiftMs: 360000,         // each shift lasts 6 minutes (as many rounds as you like)
+  shiftMs: 300000,         // each shift lasts 5 minutes (as many rounds as you like)
+  shiftWarnMs: [60000, 30000],   // shift-clock warnings (pop-up; clock gold then blinking red)
+  bankSize: 40,            // fixed mines shared by all players (matched across shifts by problem_id)
+  bankSeed: 2026,
   demoRounds: 3,
 
   // --- Confidence rating (after each pick, before the dig) ---

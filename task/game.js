@@ -14,7 +14,7 @@ const COL = { gold: '#ffc83d' };
 // --- Session state ---
 let pid = '', sessionId = '', deviceSession = '', demo = false, plan = [], seg = 0, segRound = 0, roundNo = 0, compAttempts = 0;
 let dlMs = CFG.dlDefault, naturalMs = '', T = null, total = 0, log = [], phase = 'intro', timers = [], raf = null, gapQueue = [];
-let shiftEnd = null, clock = null, shownGold = 0, bestRound = null, myName = '';
+let shiftEnd = null, clock = null, shownGold = 0, bestRound = null, myName = '', mineOrder = [], mineXf = {}, warned = [];
 
 const pickMs = () => T && T.block === 'practice' ? CFG.pickPracticeMs : CFG.pickMs;   // pick window for this round
 const nextGap = () => { if (!gapQueue.length) gapQueue = shuffle(Object.keys(CFG.gaps)); return gapQueue.pop(); };  // balanced in pairs
@@ -25,6 +25,11 @@ function show(ids) { ['intro', 'brk', 'game', 'end'].forEach(s => $(s).classList
 
 // ---------- Session plan ----------
 function buildPlan() {
+  // fixed mines: one shuffled order per player (pairs of similar/different, so gaps stay balanced), used in both shifts;
+  // each mine gets two different rotations/mirrorings and its own letter shuffle per shift
+  const pairs = shuffle(Array.from({ length: CFG.bankSize / 2 }, (_, k) => shuffle([2 * k, 2 * k + 1])));
+  mineOrder = pairs.flat(); mineXf = {};
+  MINE_BANK.forEach(m => { const xf = shuffle(Array.from({ length: 8 }, (_, k) => [k % 4, k >= 4])).slice(0, 2); mineXf[m.id] = [1, 2].map((_, c) => ({ rot: xf[c][0], mir: xf[c][1], order: shuffle([0, 1, 2]) })); });
   const order = shuffle([false, true]);
   return [
     { kind: 'break', id: 'practiceDay' }, { kind: 'practice', nights: Array(CFG.practiceDay).fill(false) },
@@ -61,14 +66,30 @@ function calibrate() {  // natural drilling time = median of day-practice drilli
   dlMs = Math.round(Math.min(CFG.dlMax, Math.max(CFG.dlMin, CFG.dlFrac * m)) / 500) * 500;
 }
 
-function startClock() { stopClock(); const tick = () => { const s = Math.ceil(Math.max(0, shiftEnd - now()) / 1000); $('sClock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }; tick(); clock = setInterval(tick, 250); }
-function stopClock() { clearInterval(clock); clock = null; $('sClock').textContent = '–'; }
+function startClock() {
+  stopClock(); warned = []; $('shiftclock').classList.add('on');
+  const tick = () => {
+    const left = Math.max(0, shiftEnd - now()), s = Math.ceil(left / 1000);
+    $('sClock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    $('cbar').style.width = (left / CFG.shiftMs * 100) + '%';
+    $('shiftclock').classList.toggle('warn', left <= CFG.shiftWarnMs[0]); $('shiftclock').classList.toggle('urgent', left <= CFG.shiftWarnMs[1]);
+    CFG.shiftWarnMs.forEach(w => { if (left <= w && left > 0 && !warned.includes(w)) { warned.push(w); toast(w >= 60000 ? `${w / 60000} MINUTE LEFT!` : `${w / 1000} SECONDS LEFT!`); } });
+    if (left === 0) $('sClock').textContent = '0:00';
+  };
+  tick(); clock = setInterval(tick, 250);
+}
+function stopClock() { clearInterval(clock); clock = null; $('sClock').textContent = '–'; $('shiftclock').classList.remove('on', 'warn', 'urgent'); }
 
 // ---------- Round flow ----------
 function newRound() {
   clearTimers();
   const s = plan[seg], night = s.kind === 'practice' ? s.nights[segRound] : s.night;
-  const prob = makeProblem(nextGap()), paths = {};
+  let prob;
+  if (s.kind === 'shift') {   // bank mine, copy 1 or 2 (shift part); wraps with a fresh look if someone plays > bankSize rounds
+    const m = MINE_BANK[mineOrder[segRound % CFG.bankSize]], x = segRound < CFG.bankSize ? mineXf[m.id][s.part - 1] : { rot: Math.floor(Math.random() * 4), mir: Math.random() < .5, order: shuffle([0, 1, 2]) };
+    prob = copyOf(m, x.rot, x.mir, x.order); prob.copy = segRound < CFG.bankSize ? s.part : s.part + 2;
+  } else prob = makeProblem(nextGap(), s.kind === 'practice' ? 'practice' : 'demo');
+  const paths = {};
   PATHS.forEach(n => { const q = prob.paths[n]; paths[n] = { ...q, shown: q.cells.map(() => false) }; });
   // T = everything recorded about the current round (turned into a CSV row by makeRow in data.js)
   T = { block: s.kind === 'shift' ? 'shift' + s.part : 'practice', night, prob, paths, clicks: [], leaders: [], t0: null, tDrillEnd: null, drillEnd: '',
@@ -144,6 +165,8 @@ function finish() {
     msg.innerHTML = T.pickTimedOut ? `Your crew went home. The richest tunnel was <b>${best} (${fmt(totals[best])})</b>.`
       : `Tunnel <b>${T.chosen}</b>: <b>${fmt(points)} gold</b>.` + (win ? '' : ` The richest was <b>${best} (${fmt(totals[best])})</b>.`);
     if (newBest) toast('★ NEW BEST ROUND ★');
+    const over = T.block !== 'practice' && shiftEnd && now() >= shiftEnd;
+    $('nextBtn').textContent = over ? 'SHIFT OVER ▶' : 'NEXT ROUND ▶';
     $('nextBtn').classList.remove('hide'); $('nextBtn').focus();
   });
 }
