@@ -2,11 +2,12 @@
 // GAME: session plan, round flow, drawing, animations and input.
 // Session: intro + check -> practice (day, then night) -> shift 1 -> shift 2 (day/night, random order) -> end.
 // Round phases: ready -> drill -> pick -> conf -> dig -> feedback
-//   drill: test-drill spots (1 s each). Day: until "Done drilling". Night: also ends when the lantern dies.
+//   drill: test-drill spots (1 s each). Click camp again ("done") to stop. Night: also ends when the lantern dies.
 //   pick:  CFG.pickMs to choose a tunnel (same in both shifts); no pick = 0 gold.
 // Loaded last (after config.js, maze.js, data.js).
 // ============================================================
 const S = 40, MARGIN = 44, svg = $('svg'), msg = $('msg');
+const DONE_DELAY_MS = 1000;   // camp turns into "done" after the first drill or this long (no double-click skips)
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COL = { rock: '#6f5b49', rockEdge: '#9a8268', gold: '#f2c14e', zero: '#8d8478', hard: '#7d4a3a', tunnel: '#22170f', tunnelEdge: '#5a4330', ink: '#1b130d' };
 
@@ -72,15 +73,16 @@ function newRound() {
   T = { block: s.kind === 'shift' ? 'shift' + s.part : 'practice', night, prob, paths, clicks: [], leaders: [], t0: null, tDrillEnd: null, drillEnd: '',
     tChoice: null, chosen: null, confidence: null, pickTimedOut: false, revealing: null, away: [], awayStart: null, tShown: now(), dug: -1 };
   phase = 'ready'; buildBoard(); render(); setDark(1); status();
-  setChoices(false); $('doneBtn').classList.add('hide'); $('nextBtn').classList.add('hide'); $('conf').classList.remove('on');
+  setChoices(false); $('nextBtn').classList.add('hide'); $('conf').classList.remove('on'); $('result').className = 'result';
   $('game').classList.toggle('night', night);
   const prac = s.kind === 'practice' ? `Practice ${segRound + 1} of ${s.nights.length}. ` : '';
   msg.innerHTML = prac + (night ? '🏮 Night shift: your lantern is full. ' : '💡 Day shift: the lights are on. ') + 'Click your <b>camp</b> to start.';
 }
 
 function startDrill() {
-  T.tReady = now(); T.t0 = T.tReady; phase = 'drill'; render(); $('doneBtn').classList.remove('hide');
-  msg.innerHTML = 'Click spots to <b>test-drill</b> them (each takes a moment). Press <b>Done drilling</b> when you\'re ready to pick.';
+  T.tReady = now(); T.t0 = T.tReady; T.doneReady = false; phase = 'drill'; render();
+  later(() => { if (phase === 'drill' && !T.doneReady) { T.doneReady = true; render(); } }, DONE_DELAY_MS);
+  msg.innerHTML = 'Click spots to <b>test-drill</b> them (each takes a moment). Click your camp (<b>done</b>) when you\'re ready to pick.';
   if (T.night) {
     $('timer').classList.add('on'); const end = T.t0 + dlMs;
     const tick = () => {
@@ -95,7 +97,7 @@ function drill(n, i) {
   T.clicks.push({ node: n + (i + 1), value: p.vals[i], t: Math.round(now() - T.t0) }); render(); drillFx(p.cells[i]);
   later(() => {
     if (phase !== 'drill' || !T.revealing) return;
-    p.shown[i] = true; T.revealing = null; T.leaders.push(leader()); render(); revealFx(p.cells[i], p.vals[i]);
+    p.shown[i] = true; T.revealing = null; T.doneReady = true; T.leaders.push(leader()); render(); revealFx(p.cells[i], p.vals[i]);
   }, CFG.revealMs);
 }
 
@@ -103,7 +105,7 @@ function endDrill(by) {
   if (phase !== 'drill') return;
   if (T.revealing) { T.clicks.pop(); T.revealing = null; }       // the lantern died mid-drill: that spot stays hidden
   T.tDrillEnd = now(); T.drillEnd = by; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = [];
-  $('timer').classList.remove('on'); $('doneBtn').classList.add('hide'); $('fx').innerHTML = '';
+  $('timer').classList.remove('on'); $('fx').innerHTML = '';
   if (T.night) setDark(by === 'lantern' ? 0 : Math.max(0.15, darkF));
   phase = 'pick'; render(); setChoices(true);
   msg.innerHTML = (by === 'lantern' ? '<b>Your lantern ran out.</b> ' : '') + `Pick a tunnel: <b>A</b>, <b>B</b> or <b>C</b> (${CFG.pickMs / 1000} s).`;
@@ -134,8 +136,11 @@ function finish() {
   dig(() => {
     phase = 'feedback'; render(); status(); showTotals();
     const fmt = v => (v > 0 ? '+' : '') + v;
-    msg.innerHTML = T.pickTimedOut ? `<b>Too slow!</b> Your crew went home, so 0 gold. The best tunnel was <b>${best}</b> (${fmt(totals[best])}).`
-      : `Tunnel <b>${T.chosen}</b>: <b>${fmt(points)} gold</b>. ` + (T.chosen === best ? 'That was the richest tunnel!' : `The richest was <b>${best}</b> (${fmt(totals[best])}).`);
+    const win = T.chosen === best;
+    $('result').className = 'result ' + (win ? 'ok' : 'bad');
+    $('result').textContent = T.pickTimedOut ? '⏳ Too slow: 0 gold' : win ? '✓ Richest tunnel!' : '✗ Not the richest';
+    msg.innerHTML = T.pickTimedOut ? `Your crew went home. The richest tunnel was <b>${best}</b> (${fmt(totals[best])}).`
+      : `Tunnel <b>${T.chosen}</b>: <b>${fmt(points)} gold</b>.` + (win ? '' : ` The richest was <b>${best}</b> (${fmt(totals[best])}).`);
     if (newBest) toast('⛏ New best round this shift!');
     $('nextBtn').classList.remove('hide'); $('nextBtn').focus();
   });
@@ -162,7 +167,6 @@ $('nextBtn').onclick = () => {
   seg++; runSegment();
 };
 $('brkBtn').onclick = () => { seg++; runSegment(); };
-$('doneBtn').onclick = () => { if (phase === 'drill' && !T.revealing) endDrill('done'); };
 
 // ---------- Drawing ----------
 const px = ([x, y]) => [(x + CFG.R) * S + S / 2, (y + CFG.R) * S + S / 2];
@@ -206,7 +210,8 @@ function render(hover) {
   PATHS.forEach(n => {
     const p = T.paths[n], pts = [st, ...p.cells.map(px)].map(q => q.join(',')).join(' ');
     const hi = hover === n || ((phase === 'conf' || digging || fb) && T.chosen === n);
-    h += `<polyline points="${pts}" fill="none" stroke="${hi ? COL.gold : COL.tunnelEdge}" stroke-width="${hi ? 32 : 30}" stroke-linecap="round" stroke-linejoin="round" opacity="${hi ? .9 : 1}"/>`
+    const hiCol = fb && T.chosen === n ? (n === T.best ? '#3fbf6a' : '#e0603a') : COL.gold;
+    h += `<polyline points="${pts}" fill="none" stroke="${hi ? hiCol : COL.tunnelEdge}" stroke-width="${hi ? 32 : 30}" stroke-linecap="round" stroke-linejoin="round" opacity="${hi ? .9 : 1}"/>`
       + `<polyline points="${pts}" fill="none" stroke="${COL.tunnel}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>`;
   });
   PATHS.forEach(n => {
@@ -222,13 +227,14 @@ function render(hover) {
     const a = p.cells[p.cells.length - 1], b = p.cells[p.cells.length - 2] || [0, 0], dx = a[0] - b[0], dy = a[1] - b[1];
     const lab = n, w = 28, off = 35, [ax, ay] = px(a), lx = ax + dx * off, ly = ay + dy * off;    // totals go on the A/B/C buttons
     const best = fb && n === T.best;
-    h += `<rect x="${lx - w / 2}" y="${ly - 14}" width="${w}" height="28" rx="14" fill="${best ? COL.gold : '#2a1d14'}" stroke="${best ? '#fff3c4' : '#cdb89c'}" stroke-width="1.5"/><text x="${lx}" y="${ly + 5}" text-anchor="middle" class="lab${best ? ' dark' : ''}">${lab}</text>`;
+    h += `<rect x="${lx - w / 2}" y="${ly - 14}" width="${w}" height="28" rx="14" fill="${best ? '#3fbf6a' : '#2a1d14'}" stroke="${best ? '#8ff0ad' : '#cdb89c'}" stroke-width="1.5"/><text x="${lx}" y="${ly + 5}" text-anchor="middle" class="lab${best ? ' dark' : ''}">${lab}</text>`;
   });
   // camp
-  const live = phase === 'ready';
-  h += `<g data-start="1" class="${live && !RM ? 'pulse' : ''}" style="cursor:${live ? 'pointer' : 'default'}"><circle cx="${st[0]}" cy="${st[1]}" r="21" fill="${live ? COL.gold : '#3b2a1d'}" stroke="${live ? '#fff3c4' : COL.tunnelEdge}" stroke-width="2"/>`
-    + `<path d="M${st[0] - 11} ${st[1] + 8} L${st[0]} ${st[1] - 11} L${st[0] + 11} ${st[1] + 8} Z" fill="${live ? COL.ink : '#cdb89c'}"/><path d="M${st[0] - 3} ${st[1] + 8} L${st[0]} ${st[1] + 1} L${st[0] + 3} ${st[1] + 8} Z" fill="${live ? COL.gold : '#3b2a1d'}"/></g>`
-    + (live ? `<text x="${st[0]}" y="${st[1] + 38}" text-anchor="middle" class="lab">start</text>` : '');
+  const start = phase === 'ready', done = phase === 'drill' && T.doneReady && !T.revealing, live = start || done;
+  const fill = start ? COL.gold : done ? '#3fbf6a' : '#3b2a1d', edge = start ? '#fff3c4' : done ? '#8ff0ad' : COL.tunnelEdge;
+  h += `<g data-start="1" class="${live && !RM ? 'pulse' : ''}" style="cursor:${live ? 'pointer' : 'default'}"><circle cx="${st[0]}" cy="${st[1]}" r="21" fill="${fill}" stroke="${edge}" stroke-width="2"/>`
+    + `<path d="M${st[0] - 11} ${st[1] + 8} L${st[0]} ${st[1] - 11} L${st[0] + 11} ${st[1] + 8} Z" fill="${live ? COL.ink : '#cdb89c'}"/><path d="M${st[0] - 3} ${st[1] + 8} L${st[0]} ${st[1] + 1} L${st[0] + 3} ${st[1] + 8} Z" fill="${fill}"/></g>`
+    + (live ? `<rect x="${st[0] - 26}" y="${st[1] + 25}" width="52" height="20" rx="10" fill="#1b130dcc"/><text x="${st[0]}" y="${st[1] + 39}" text-anchor="middle" class="lab">${start ? 'start' : 'done'}</text>` : '');
   tun.innerHTML = h;
 }
 
@@ -261,13 +267,20 @@ function status() {
   $('sRound').textContent = segRound + 1; $('sGold').textContent = shownGold = total;
 }
 function setChoices(on) { PATHS.forEach(n => { const b = $('ch' + n); b.disabled = !on; b.textContent = n; b.className = ''; }); $('choices').classList.toggle('live', on); }
-function showTotals() {   // feedback: each button shows its tunnel's total; richest in gold, yours outlined
-  PATHS.forEach(n => { const b = $('ch' + n), v = T.totals[n]; b.textContent = `${n}  ${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}`; b.className = 'res' + (n === T.best ? ' best' : '') + (n === T.chosen ? ' picked' : ''); });
+function showTotals() {   // feedback: totals on the buttons. Yours solid green (richest) or red; richest-not-yours light green
+  PATHS.forEach(n => {
+    const b = $('ch' + n), v = T.totals[n], cls = n === T.chosen ? (n === T.best ? 'win' : 'lose') : n === T.best ? 'best' : 'other';
+    b.textContent = `${n}  ${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}`; b.className = 'res ' + cls;
+  });
 }
 
 // ---------- Input ----------
 svg.addEventListener('click', e => {
-  if (phase === 'ready' && e.target.closest('[data-start]')) return startDrill();
+  if (e.target.closest('[data-start]')) {
+    if (phase === 'ready') return startDrill();
+    if (phase === 'drill' && T.doneReady && !T.revealing) return endDrill('done');
+    return;
+  }
   const g = e.target.closest('g[data-p]'); if (!g || phase !== 'drill' || T.revealing) return;
   const n = g.dataset.p, i = +g.dataset.i; if (!T.paths[n].shown[i]) drill(n, i);
 });
