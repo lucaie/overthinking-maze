@@ -31,8 +31,9 @@ function show(ids) { ['intro', 'brk', 'game', 'end'].forEach(s => $(s).classList
 // ---------- Session plan ----------
 function buildPlan() {
   // fixed mines: one shuffled order per player (pairs of similar/different, so gaps stay balanced).
-  // Day shifts take fresh mines in that order; each night shift first replays the previous day shift's mines
-  // (same order), then takes fresh ones. Each mine has two looks (rotation/mirroring + letter shuffle): copy 1 and 2.
+  // Day shifts take fresh bank mines in that order; each night shift replays the previous day shift's mines
+  // (reshuffled), then gets random unmatched mines (id 'X', so the bank is saved for day shifts).
+  // Each bank mine has two looks (rotation/mirroring + letter shuffle): copy 1 (day) and copy 2 (night).
   const pairs = shuffle(Array.from({ length: CFG.bankSize / 2 }, (_, k) => shuffle([2 * k, 2 * k + 1])));
   mineOrder = pairs.flat(); mineXf = {};
   MINE_BANK.forEach(m => { const xf = shuffle(Array.from({ length: 8 }, (_, k) => [k % 4, k >= 4])).slice(0, 2); mineXf[m.id] = [1, 2].map((_, c) => ({ rot: xf[c][0], mir: xf[c][1], order: shuffle([0, 1, 2]) })); });
@@ -49,7 +50,7 @@ function runSegment() {
   if (s.kind === 'practice') { show(['game']); newRound(); }
   else if (s.kind === 'break') { if (s.id === 'shift' && s.night && !demo) calibrateShift(s.part); showBreak(s); }
   else if (s.kind === 'shift') {
-    if (s.night) replay = dayMines.slice(); else dayMines = [];
+    if (s.night) replay = shuffle(dayMines); else dayMines = [];
     shiftEnd = now() + CFG.shiftMs; startClock(); show(['game']); newRound();
   }
   else end();
@@ -103,8 +104,9 @@ function newRound() {
   clearTimers();
   const s = plan[seg], night = s.kind === 'practice' ? s.nights[segRound] : s.night;
   let prob;
-  if (s.kind === 'shift') {   // bank mine: night replays the previous day shift's mines first; wraps with fresh looks after bankSize
-    const mi = s.night && replay.length ? replay.shift() : mineOrder[freshMine++ % CFG.bankSize];
+  if (s.kind === 'shift' && s.night && !replay.length) prob = makeProblem(nextGap(), 'X');   // night, replay used up: unmatched mine
+  else if (s.kind === 'shift') {   // bank mine: night replays the previous day shift's mines; wraps with fresh looks after bankSize
+    const mi = s.night ? replay.shift() : mineOrder[freshMine++ % CFG.bankSize];
     if (!s.night) dayMines.push(mi);
     const m = MINE_BANK[mi], c = mineSeen[m.id] || 0; mineSeen[m.id] = c + 1;
     const x = c < 2 ? mineXf[m.id][c] : { rot: Math.floor(Math.random() * 4), mir: Math.random() < .5, order: shuffle([0, 1, 2]) };
