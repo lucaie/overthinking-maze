@@ -15,7 +15,7 @@
     <p class="eyebrow">⛏ A mining game · about 15 minutes · best on a laptop</p>
     <h1>The Gold Mine</h1>
     <p>You're a miner. From your camp, <b>three tunnels</b> (A, B and C) lead into the rock. Every spot along a tunnel hides something: <b class="g">gold</b>, <b>plain rock</b>, or <b class="r">hard rock</b> that needs dynamite to blast through, which costs you gold.</p>
-    <p>You can <b>test-drill</b> spots to see what's there. Drilling is free, but <b>each drill takes a moment</b>. When you're ready, press <b>Done drilling</b> and <b>pick a tunnel</b> within a few seconds. Your crew digs it and you collect <b>everything on it</b>: all its gold, minus the dynamite. One tunnel is usually richer than the others.</p>
+    <p>You can <b>test-drill</b> spots to see what's there. Drilling is free, but <b>each drill takes a moment</b>. When you're done, click your <b>camp</b> again and <b>pick a tunnel</b> within a few seconds. Your crew digs it and you collect <b>everything on it</b>: all its gold, minus the dynamite. One tunnel is usually richer than the others.</p>
     <p>After a short practice you'll work <b>two shifts of 6 minutes</b>. Mine as many rounds as you like. In the <b>day shift</b> the lights are on. In the <b>night shift</b> the power is out and your lantern only lasts a little while each round.</p>
     <div class="check">
       <p><b>Quick check before you start</b></p>
@@ -42,7 +42,12 @@
   </section>
 
   <section id="game" class="hide">
-    <aside class="side left">
+    <div class="board">
+      <div class="toast" id="toast"></div>
+      <div class="card" id="conf"><div class="sub">How sure are you that you picked the best tunnel?</div><div class="confbtns" id="confBtns"></div><div class="conflabels"><span id="confLo"></span><span id="confHi"></span></div></div>
+      <svg id="svg" viewBox="0 0 600 600" role="img" aria-label="The mine"></svg>
+    </div>
+    <aside class="panel">
       <div class="strip">
         <span class="shift" id="sShift">–</span>
         <span>Round <b id="sRound">–</b></span>
@@ -51,16 +56,9 @@
       </div>
       <div class="timer" id="timer"><span class="tl">🏮 Lantern oil</span><div class="track"><i id="bar"></i></div></div>
       <div class="timer pick" id="pickbar"><span class="tl">⏳ Pick a tunnel</span><div class="track"><i id="pbar"></i></div></div>
+      <p class="result" id="result"></p>
       <p class="msg" id="msg"></p>
-    </aside>
-    <div class="board">
-      <div class="toast" id="toast"></div>
-      <div class="card" id="conf"><div class="sub">How sure are you that you picked the best tunnel?</div><div class="confbtns" id="confBtns"></div><div class="conflabels"><span id="confLo"></span><span id="confHi"></span></div></div>
-      <svg id="svg" viewBox="0 0 600 600" role="img" aria-label="The mine"></svg>
-    </div>
-    <aside class="side right">
-      <button id="doneBtn" class="hide">Done drilling</button>
-      <div class="choices" id="choices"><span class="note">Tunnels</span><button id="chA" disabled>A</button><button id="chB" disabled>B</button><button id="chC" disabled>C</button></div>
+      <div class="choices" id="choices"><button id="chA" disabled>A</button><button id="chB" disabled>B</button><button id="chC" disabled>C</button></div>
       <button id="nextBtn" class="hide">Next round</button>
       <button id="exitBtn" class="ghost hide">Exit demo</button>
     </aside>
