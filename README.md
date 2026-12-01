@@ -2,7 +2,7 @@
 
 A small browser task for studying **overthinking as deliberation beyond the value of computation**. Part of a COGS 188D final project (Option 3, Project B: policy compression, Prof. Lucy Lai, UCSD, fall 2026).
 
-The design is Mouselab-MDP style (Callaway, Lieder, Krueger & Griffiths, 2017), themed as a gold mine. It focuses on **computational cost** (following Prof. Lai's feedback): how much do people look before choosing, depending on how different the options are, and does a time limit on looking help those who look too much? Policy complexity and the memory walk (v2.x) are left for future work. Full design: the project design notes (v3 design).
+The design is Mouselab-MDP style (Callaway, Lieder, Krueger & Griffiths, 2017), themed as an arcade-style gold mine (original pixel art drawn in code, `task/art.js`). It focuses on **computational cost** (following Prof. Lai's feedback): how much do people look before choosing, depending on how different the options are, and does a time limit on looking help those who look too much? Policy complexity and the memory walk (v2.x) are left for future work. Full design: the project design notes (v3 design).
 
 Current version: **v3.1-mine** (`task/`). Play it at https://lucaie.github.io/overthinking-maze/
 
@@ -44,6 +44,8 @@ task/               the game
   maze.js           path shapes and hidden values
   game.js           session structure, round flow, drawing, input
   data.js           device code, CSV columns (makeRow), sending, leaderboard, end summary
+  art.js            original pixel-art sprites + tile patterns, generated in code
+  fonts/            Press Start 2P + Pixelify Sans (SIL Open Font License, self-hosted)
   style.css
 analysis/           the model and data analysis (Python)
   v3_sim.py         v3 model: Bayesian VOC agents, gap × deadline, clicks cost time
@@ -75,6 +77,7 @@ python analysis/simulate.py && python analysis/plots.py    # v1 model
 Findings of model v1 are in [`analysis/README.md`](analysis/README.md).
 
 ## Changelog
+- **v3.1-mine (arcade):** full arcade restyle: pixel sprites (ore, rock, hard rock + dynamite, kerosene lantern, pickaxe, cart, gold bars, tent, bulb), dirt-tile board with carved tunnels, stepped lantern darkness, board zooms to fit each round's tunnels (camp centred), pixel UI, high-score table. Numbers use Press Start 2P (unambiguous digits). Rules, timing and data unchanged.
 - **v3.1-mine:** gold-mine theme and animations (pickaxe, dust, sparkles, digging cart, gold counter). Separate drilling and picking: **Done drilling**, night-shift **lantern** limits drilling only (cave darkens), then a pick window in both shifts (7 s; 10 s in practice). Comprehension check. Random device code instead of student number. Personal bests during play; surprise leaderboard at the end.
 - **v3.0:** computational cost only (memory walk and click prices removed). Paths A/B/C × 8 stops with hidden averages; gap similar (1) vs different (4); SD 2. Free clicks with a 1 s reveal lock-out. Choose with A/B/C buttons; confidence 1–5; feedback shows all path totals (pilot: Bella stopped clicking because rewards "felt random"). Two 6-minute parts (no deadline / 60% decision deadline). Student number → anonymous code; rounds sent to a Google Sheet.
 - **Code reorganised (still v2.8, same gameplay and CSV):** game split into `task/` with all settings in `config.js`; `model/` → `analysis/`, with the Python reading the game's config and one shared VOC function.

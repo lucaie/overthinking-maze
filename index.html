@@ -4,104 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Gold Mine</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="task/fonts/press-start-2p-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="task/fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="task/style.css">
-<!-- The game lives in task/: config.js (all settings), maze.js, data.js, game.js -->
+<!-- The game lives in task/: config.js (all settings), maze.js, data.js, art.js (pixel sprites), game.js -->
 </head>
 <body>
-<!-- Shared art: gold nugget, plain rock, hard rock, dynamite, hidden spot (used by the board and the intro) -->
-<svg class="sprites" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="gGold" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#fff1a6"/><stop offset=".45" stop-color="#f4c44c"/><stop offset="1" stop-color="#b57a0e"/></linearGradient>
-    <linearGradient id="gStone" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#a39a8f"/><stop offset="1" stop-color="#6e665d"/></linearGradient>
-    <linearGradient id="gHard" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#6c5a50"/><stop offset="1" stop-color="#2f2621"/></linearGradient>
-    <linearGradient id="gHidden" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#8a735d"/><stop offset="1" stop-color="#5a4736"/></linearGradient>
-    <linearGradient id="gStick" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a5c"/><stop offset=".5" stop-color="#d93a1f"/><stop offset="1" stop-color="#8f1d0c"/></linearGradient>
-    <radialGradient id="gGlow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
-  </defs>
-  <symbol id="nugget" viewBox="-20 -20 40 40">
-    <path d="M-16 3 C-17 -5 -11 -13 -3 -15 C5 -17 14 -12 16 -3 C18 6 12 14 3 15 C-6 16 -15 11 -16 3Z" fill="url(#gGold)" stroke="#7a5200" stroke-width="1.6"/>
-    <path d="M-9 -9 C-5 -12 0 -12.5 4 -10.5" stroke="#fffbe6" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".9"/>
-    <path d="M-12 6 C-7 10 1 11 8 8" stroke="#9a6a05" stroke-width="1.3" fill="none" opacity=".55"/>
-    <circle cx="9" cy="-6" r="1.7" fill="#fffbe6"/>
-  </symbol>
-  <symbol id="pebble" viewBox="-20 -20 40 40">
-    <path d="M-15 4 C-15 -6 -7 -13 2 -13 C11 -13 16 -6 15 3 C14 11 7 14 -1 14 C-9 14 -15 11 -15 4Z" fill="url(#gStone)" stroke="#4d463f" stroke-width="1.5"/>
-    <path d="M-8 -7 C-4 -9 1 -9.5 4 -8.5" stroke="#d6cfc5" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
-  </symbol>
-  <symbol id="boulder" viewBox="-20 -20 40 40">
-    <path d="M-16 2 L-12 -11 L-1 -16 L11 -12 L16 0 L11 13 L-2 16 L-13 11 Z" fill="url(#gHard)" stroke="#170f0b" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M-12 -11 L-4 -4 L-1 -16 M-4 -4 L11 -12 M-4 -4 L-13 11 M-4 -4 L3 6 L16 0 M3 6 L-2 16" stroke="#8c7a6e" stroke-width=".9" fill="none" opacity=".55"/>
-  </symbol>
-  <symbol id="dynamite" viewBox="-12 -16 24 30">
-    <path d="M1 -7 C2 -12 6 -13 7 -12" stroke="#d9c39a" stroke-width="1.4" fill="none"/>
-    <rect x="-9" y="-6" width="6" height="18" rx="2.2" fill="url(#gStick)" stroke="#5a1408" stroke-width=".8"/>
-    <rect x="-3" y="-7" width="6" height="19" rx="2.2" fill="url(#gStick)" stroke="#5a1408" stroke-width=".8"/>
-    <rect x="3" y="-6" width="6" height="18" rx="2.2" fill="url(#gStick)" stroke="#5a1408" stroke-width=".8"/>
-    <rect x="-9.5" y="2" width="19" height="3.2" rx="1" fill="#2b1a10"/>
-    <g class="fuse"><path d="M7.5 -15 L8.6 -12.6 L11 -12 L8.6 -11.2 L7.5 -8.8 L6.4 -11.2 L4 -12 L6.4 -12.6 Z" fill="#ffe27a"/></g>
-  </symbol>
-  <symbol id="hidden" viewBox="-20 -20 40 40">
-    <path d="M-15 3 C-15 -7 -7 -14 1 -14 C10 -14 15 -7 15 2 C15 11 8 15 0 15 C-8 15 -15 11 -15 3Z" fill="url(#gHidden)" stroke="#a88d72" stroke-width="1.6"/>
-    <circle cx="-6" cy="5" r="1.4" fill="#4a3a2c"/><circle cx="7" cy="7" r="1.1" fill="#4a3a2c"/><circle cx="5" cy="-8" r="1" fill="#4a3a2c"/>
-  </symbol>
-</svg>
 <div class="wrap">
   <section id="intro">
     <header class="hero">
-      <div>
-        <p class="eyebrow">⛏ A mining game · about 15 minutes · best on a laptop</p>
-        <h1>The Gold<br>Mine</h1>
-        <p class="tagline">Scout the tunnels. Pick the richest one. Dig for gold.</p>
+      <div class="herotext">
+        <p class="eyebrow">A mining game · ~15 min · best on a laptop</p>
+        <h1 class="title"><span>THE GOLD</span><span>MINE</span></h1>
+        <p class="tagline">Scout the tunnels. Pick the richest. Dig for gold.</p>
         <p>You're a miner. Three tunnels lead from your camp into the rock, and every spot along them hides something. One tunnel is usually richer than the others. Can you find it without wasting your shift?</p>
       </div>
-      <svg class="heroart" viewBox="0 0 360 300" role="img" aria-label="A mine entrance with a lantern and a cart full of gold">
-        <defs><radialGradient id="gMouth" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="#050302"/><stop offset="1" stop-color="#22160d"/></radialGradient></defs>
-        <circle cx="96" cy="88" r="70" fill="url(#gGlow)" class="glow"/>
-        <path d="M40 290 L40 120 Q180 10 320 120 L320 290 Z" fill="#3a2819"/>
-        <path d="M80 290 L80 140 Q180 60 280 140 L280 290 Z" fill="url(#gMouth)"/>
-        <rect x="70" y="128" width="16" height="162" rx="3" fill="#8a5a33"/><rect x="274" y="128" width="16" height="162" rx="3" fill="#8a5a33"/>
-        <path d="M62 140 Q180 50 298 140" stroke="#a7774a" stroke-width="14" fill="none" stroke-linecap="round"/>
-        <path d="M150 290 L172 170 M210 290 L188 170" stroke="#6b5a4a" stroke-width="4"/>
-        <path d="M157 260 L203 260 M162 230 L198 230 M166 205 L194 205 M169 185 L191 185" stroke="#6b5a4a" stroke-width="3"/>
-        <line x1="96" y1="40" x2="96" y2="70" stroke="#2b1a10" stroke-width="2"/>
-        <g class="lantern"><rect x="86" y="70" width="20" height="28" rx="4" fill="#ffcf70" stroke="#2b1a10" stroke-width="3"/><path d="M84 70 L108 70 L102 62 L90 62 Z" fill="#2b1a10"/><rect x="88" y="98" width="16" height="4" fill="#2b1a10"/></g>
-        <g transform="translate(212 222)">
-          <use href="#nugget" x="6" y="-20" width="30" height="30"/><use href="#nugget" x="30" y="-24" width="34" height="34"/><use href="#nugget" x="54" y="-18" width="28" height="28"/>
-          <path d="M0 0 L90 0 L80 36 L10 36 Z" fill="#8a5a33" stroke="#2b1a10" stroke-width="3"/><path d="M8 12 L82 12" stroke="#2b1a10" stroke-width="2" opacity=".5"/>
-          <circle cx="24" cy="42" r="9" fill="#2b1a10" stroke="#cdb89c" stroke-width="3"/><circle cx="66" cy="42" r="9" fill="#2b1a10" stroke="#cdb89c" stroke-width="3"/>
-        </g>
-        <use href="#dynamite" x="16" y="244" width="34" height="42"/>
-      </svg>
+      <div class="heroframe" id="heroArt"></div>
     </header>
 
     <h2>How to play</h2>
     <div class="steps">
-      <div class="step"><span class="num">1</span><svg viewBox="-24 -24 48 48"><use href="#hidden" x="-18" y="-14" width="34" height="34"/><g transform="rotate(-25 8 -6)"><line x1="2" y1="2" x2="16" y2="-16" stroke="#a7774a" stroke-width="3.5" stroke-linecap="round"/><path d="M8 -22 Q17 -20 22 -10" stroke="#d9d4cc" stroke-width="4" fill="none" stroke-linecap="round"/></g></svg>
-        <b>Test-drill</b><p>Click spots to see what's inside. Drilling is free, but each drill takes a moment.</p></div>
-      <div class="step"><span class="num">2</span><svg viewBox="-24 -24 48 48"><circle r="18" fill="#3fbf6a" stroke="#8ff0ad" stroke-width="2"/><path d="M-10 8 L0 -10 L10 8 Z" fill="#1b130d"/></svg>
-        <b>Back to camp</b><p>Click your camp (<b>done</b>) when you've seen enough.</p></div>
-      <div class="step"><span class="num">3</span><svg viewBox="-24 -24 48 48"><rect x="-22" y="-10" width="13" height="20" rx="4" fill="#f2c14e"/><rect x="-6.5" y="-10" width="13" height="20" rx="4" fill="#f2c14e"/><rect x="9" y="-10" width="13" height="20" rx="4" fill="#f2c14e"/><text x="-15.5" y="5" text-anchor="middle" class="stepl">A</text><text y="5" text-anchor="middle" class="stepl">B</text><text x="15.5" y="5" text-anchor="middle" class="stepl">C</text></svg>
-        <b>Pick a tunnel</b><p>You have a few seconds to choose (more in practice). No pick means no gold.</p></div>
-      <div class="step"><span class="num">4</span><svg viewBox="-24 -24 48 48"><use href="#nugget" x="-14" y="-24" width="20" height="20"/><use href="#nugget" x="0" y="-26" width="22" height="22"/><path d="M-20 -6 L20 -6 L15 12 L-15 12 Z" fill="#8a5a33" stroke="#2b1a10" stroke-width="2"/><circle cx="-9" cy="15" r="4.5" fill="#2b1a10" stroke="#cdb89c" stroke-width="1.5"/><circle cx="9" cy="15" r="4.5" fill="#2b1a10" stroke="#cdb89c" stroke-width="1.5"/></svg>
-        <b>Dig it</b><p>Your crew digs the whole tunnel: you get <b>every spot</b> on it, drilled or not.</p></div>
+      <div class="step"><span class="num">1</span><div class="stepart"><span data-icon="hidden:3"></span><span class="axeico" data-icon="pick:2"></span></div>
+        <b>Test-drill</b><p>Click spots to see what's inside. Free, but each drill takes a moment.</p></div>
+      <div class="step"><span class="num">2</span><div class="stepart"><span class="campico" data-icon="tent:3"></span></div>
+        <b>Back to camp</b><p>Click your camp (<b>DONE</b>) when you've seen enough.</p></div>
+      <div class="step"><span class="num">3</span><div class="stepart"><span class="keys"><i>A</i><i>B</i><i>C</i></span></div>
+        <b>Pick a tunnel</b><p>You have a few seconds to choose (more in practice). No pick = no gold.</p></div>
+      <div class="step"><span class="num">4</span><div class="stepart"><span data-icon="cart:3"></span></div>
+        <b>Dig it</b><p>Your crew digs the whole tunnel: you get <b>every spot</b>, drilled or not.</p></div>
     </div>
 
     <div class="legend">
-      <span><svg viewBox="-20 -20 40 40"><use href="#nugget" x="-20" y="-20" width="40" height="40"/></svg><b class="g">Gold</b> adds to your haul</span>
-      <span><svg viewBox="-20 -20 40 40"><use href="#pebble" x="-20" y="-20" width="40" height="40"/></svg><b>Plain rock</b> is worth nothing</span>
-      <span><svg viewBox="-20 -20 40 40"><use href="#boulder" x="-20" y="-20" width="40" height="40"/><use href="#dynamite" x="2" y="-22" width="16" height="20"/></svg><b class="r">Hard rock</b> needs dynamite: costs gold</span>
+      <span><span data-icon="nugget:2"></span><b class="g">Gold</b> adds to your haul</span>
+      <span><span data-icon="pebble:2"></span><b>Plain rock</b> is worth nothing</span>
+      <span><span class="hardico"><span data-icon="boulder:2"></span><span class="dyn" data-icon="dynamite:1"></span></span><b class="r">Hard rock</b> needs dynamite: costs gold</span>
     </div>
 
     <div class="shifts">
-      <div class="shiftcard day"><span class="sicon">💡</span><b>Day shift · 6 min</b><p>The lights are on. Drill as much as you like.</p></div>
-      <div class="shiftcard night"><span class="sicon">🏮</span><b>Night shift · 6 min</b><p>The power is out. Your lantern lasts only a short while each round, and the mine gets darker as it burns.</p></div>
+      <div class="shiftcard day"><span data-icon="bulb:3"></span><div><b>DAY SHIFT · 6 MIN</b><p>The lights are on. Drill as much as you like.</p></div></div>
+      <div class="shiftcard night"><span data-icon="lantern:3"></span><div><b>NIGHT SHIFT · 6 MIN</b><p>The power is out. Your lantern lasts only a short while each round, and the mine gets darker as it burns.</p></div></div>
     </div>
     <p class="note">First a short practice (4 day + 2 night rounds). Then mine as many rounds as you like in each shift.</p>
 
-    <div class="check">
-      <p><b>Quick check before you start</b></p>
+    <div class="check box">
+      <p class="boxtitle">QUICK CHECK</p>
       <fieldset><legend>1. What is a tunnel worth?</legend>
         <label><input type="radio" name="q1" value="last"> The value of its last spot</label>
         <label><input type="radio" name="q1" value="sum"> All its spots added up (gold minus dynamite)</label>
@@ -111,49 +57,53 @@
         <label><input type="radio" name="q2" value="free"> Nothing at all, and it's instant</label>
         <label><input type="radio" name="q2" value="time"> No gold, but it takes a moment</label></fieldset>
     </div>
-    <div class="row"><button id="startBtn" class="big">Start the practice ⛏</button><button id="demoBtn" class="ghost">Try a demo (nothing saved)</button></div>
-    <p class="note" id="introNote"></p>
+    <div class="row"><button id="startBtn" class="big">START PRACTICE ▶</button><button id="demoBtn" class="ghost">Try a demo (nothing saved)</button></div>
+    <p class="note warn" id="introNote"></p>
     <p class="note">No personal data is collected. Your game gets a random code, saved only in this browser.</p>
     <p class="note" id="verNote"></p>
   </section>
 
   <section id="brk" class="hide">
-    <div class="brkicon" id="brkIcon">💡</div>
-    <h1 id="brkTitle">Shift 1 of 2</h1>
-    <p id="brkText"></p>
-    <div class="row"><button id="brkBtn">Start</button></div>
+    <div class="box brkbox">
+      <div class="brkicon" id="brkIcon"></div>
+      <h1 id="brkTitle" class="ptitle">SHIFT 1 OF 2</h1>
+      <p id="brkText"></p>
+      <div class="row"><button id="brkBtn" class="big">START ▶</button></div>
+    </div>
   </section>
 
   <section id="game" class="hide">
     <div class="board">
       <div class="toast" id="toast"></div>
-      <div class="card" id="conf"><div class="sub">How sure are you that you picked the best tunnel?</div><div class="confbtns" id="confBtns"></div><div class="conflabels"><span id="confLo"></span><span id="confHi"></span></div></div>
+      <div class="card" id="conf"><div class="box confbox"><div class="sub">How sure are you that you picked the best tunnel?</div><div class="confbtns" id="confBtns"></div><div class="conflabels"><span id="confLo"></span><span id="confHi"></span></div></div></div>
       <svg id="svg" viewBox="0 0 600 600" role="img" aria-label="The mine"></svg>
     </div>
-    <aside class="panel">
-      <div class="strip">
-        <span class="shift" id="sShift">–</span>
-        <span>Round <b id="sRound">–</b></span>
-        <span>Time left <b id="sClock">–</b></span>
-        <span>Gold <b id="sGold" class="gold">0</b></span>
+    <aside class="panel box">
+      <div class="shift" id="sShift">–</div>
+      <div class="stats">
+        <div><span class="lbl">ROUND</span><b id="sRound">–</b></div>
+        <div><span class="lbl">TIME</span><b id="sClock">–</b></div>
+        <div class="goldstat"><span class="lbl">GOLD</span><b><span data-icon="bars:1"></span><span id="sGold" class="gold">0</span></b></div>
       </div>
-      <div class="timer" id="timer"><span class="tl">🏮 Lantern oil</span><div class="track"><i id="bar"></i></div></div>
-      <div class="timer pick" id="pickbar"><span class="tl">⏳ Pick a tunnel</span><div class="track"><i id="pbar"></i></div></div>
+      <div class="timer" id="timer"><span class="lbl"><span data-icon="lantern:1"></span> LANTERN OIL</span><div class="track"><i id="bar"></i></div></div>
+      <div class="timer pick" id="pickbar"><span class="lbl">⏳ PICK A TUNNEL</span><div class="track"><i id="pbar"></i></div></div>
       <p class="result" id="result"></p>
       <p class="msg" id="msg"></p>
       <div class="choices" id="choices"><button id="chA" disabled>A</button><button id="chB" disabled>B</button><button id="chC" disabled>C</button></div>
-      <button id="nextBtn" class="hide">Next round</button>
+      <button id="nextBtn" class="hide big">NEXT ROUND ▶</button>
       <button id="exitBtn" class="ghost hide">Exit demo</button>
     </aside>
   </section>
 
   <section id="end" class="hide">
     <p class="eyebrow">Shifts over</p>
-    <h1>You mined <span class="gold" id="endGold">0</span> gold</h1>
-    <h2>🏆 Top miners</h2>
-    <div class="scroll"><table class="board-t"><thead><tr><th>#</th><th>Miner</th><th>Gold</th></tr></thead><tbody id="boardBody"></tbody></table></div>
-    <p class="note" id="boardNote"></p>
-    <div class="row" id="nameRow"><input type="text" id="nameIn" maxlength="20" placeholder="Miner name for the board (optional)" aria-label="Miner name"><button id="nameBtn" class="ghost">Put me on the board</button><span class="note" id="nameNote"></span></div>
+    <div class="endhead"><span data-icon="bars:5"></span><h1 class="ptitle">YOU MINED<br><span class="gold" id="endGold">0</span> GOLD</h1></div>
+    <div class="box scores">
+      <p class="boxtitle">★ HIGH SCORES ★</p>
+      <table class="board-t"><thead><tr><th>#</th><th>MINER</th><th>GOLD</th></tr></thead><tbody id="boardBody"></tbody></table>
+      <p class="note" id="boardNote"></p>
+      <div class="row" id="nameRow"><input type="text" id="nameIn" maxlength="12" placeholder="YOUR MINER NAME" aria-label="Miner name"><button id="nameBtn">ENTER</button><span class="note" id="nameNote"></span></div>
+    </div>
     <p id="sendNote"></p>
     <p class="note">Your code: <b id="endCode"></b>. Send it to Luca if you ever want your data removed.</p>
     <h2>Your shifts</h2>
@@ -164,6 +114,7 @@
 <script src="task/config.js"></script>
 <script src="task/maze.js"></script>
 <script src="task/data.js"></script>
+<script src="task/art.js"></script>
 <script src="task/game.js"></script>
 </body>
 </html>
