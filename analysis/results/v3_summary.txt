@@ -1,0 +1,33 @@
+Balanced cost per click = 2 points (maximises points per block). SIG_MU = 2.38
+
+PER ROUND
+                                  clicks  best  points  regret
+agent         deadline gap                                    
+Balanced      deadline different    1.00  0.58   19.60   10.38
+                       similar      1.00  0.44   11.52    4.34
+              none     different    1.89  0.84   27.29    2.82
+                       similar      2.40  0.58   13.28    2.60
+Overthinker   deadline different    1.43  0.67   22.31    7.71
+                       similar      1.46  0.48   12.03    3.80
+              none     different    3.31  0.98   29.66    0.29
+                       similar      5.25  0.74   14.80    1.05
+Under-thinker deadline different    1.00  0.56   19.16   10.85
+                       similar      1.00  0.44   11.63    4.32
+              none     different    1.61  0.76   25.20    4.78
+                       similar      1.79  0.54   12.68    3.17
+
+PER 6-MIN BLOCK (mean over 300 sessions)
+                        rounds    pts
+agent         deadline               
+Balanced      deadline    45.0  700.3
+              none        38.9  789.8
+Overthinker   deadline    42.6  730.5
+              none        31.4  698.6
+Under-thinker deadline    45.0  693.2
+              none        40.9  775.4
+
+Median per-round look deadline (s)
+agent
+Balanced         1.2
+Overthinker      1.8
+Under-thinker    1.2
