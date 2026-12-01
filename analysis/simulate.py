@@ -1,18 +1,27 @@
-import numpy as np, pandas as pd, sys
-sys.path.insert(0, __file__.rsplit('/', 1)[0])
-from agents import play, make_maze
+"""Simulate agents on the task, with and without a deadline.
 
+Run:  python analysis/simulate.py
+Out:  results/sim_results.csv (one row per simulated round) and results/summary.txt
+Then: python analysis/plots.py
+"""
+import numpy as np, pandas as pd
+from agents import play
+from task import make_maze, COSTS, RESULTS
+
+# --- Simulation settings: edit here ---
 # Only the ratio r = w / kappa matters (click while VOC > r * price), so cost blindness (w<1) and
 # belief error (kappa>1) predict the same behaviour. Payoff-maximising threshold in this task: r ~ 0.5
 # (myopic VOC under-rates a click), so r = 0.5 is the balanced benchmark.
 AGENTS = {'Balanced (r=0.5)': dict(w=0.5, kappa=1), 'Overthinker (r=0.05)': dict(w=0.05, kappa=1),
           'Under-thinker (r=1.5)': dict(w=1.5, kappa=1)}
-N, DL_FRAC = 3000, 0.6
+N = 3000          # mazes per agent x price
+DL_FRAC = 0.6     # deadline = DL_FRAC x the agent's own mean planning time (like the game)
+
 
 def run(seed=1):
     rows = []
     for name, par in AGENTS.items():
-        for price in (2, 4):
+        for price in COSTS:
             rng = np.random.default_rng(seed)
             mazes = [make_maze(rng) for _ in range(N)]          # identical mazes in both conditions (matched pairs)
             free = [play(rng, price=price, maze=m, **par) for m in mazes]
@@ -24,12 +33,19 @@ def run(seed=1):
                     rows.append(dict(agent=name, price=price, deadline=cond, maze=j, budget=budget, **r))
     return pd.DataFrame(rows)
 
-if __name__ == '__main__':
-    df = run()
-    df.to_csv(__file__.rsplit('/', 1)[0] + '/sim_results.csv', index=False)
+
+def summarise(df):
     s = df.groupby(['agent', 'price', 'deadline']).agg(clicks=('clicks', 'mean'), payoff=('exp_payoff', 'mean'),
         best=('chose_best', 'mean'), same_gut=('same_as_gut', 'mean'), nats=('chosen_nats', 'mean')).round(2)
-    print(s.to_string())
     piv = df.pivot_table(index=['agent', 'price', 'maze'], columns='deadline', values='choice')
-    print('\nmatched pairs, same choice with vs without deadline:')
-    print((piv['none'] == piv['deadline']).groupby(level=[0, 1]).mean().round(2).to_string())
+    same = (piv['none'] == piv['deadline']).groupby(level=[0, 1]).mean().round(2)
+    return s.to_string() + '\n\nmatched pairs, same choice with vs without deadline:\n' + same.to_string()
+
+
+if __name__ == '__main__':
+    RESULTS.mkdir(exist_ok=True)
+    df = run()
+    df.to_csv(RESULTS / 'sim_results.csv', index=False)
+    text = summarise(df)
+    (RESULTS / 'summary.txt').write_text(text + '\n')
+    print(text)

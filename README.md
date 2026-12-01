@@ -7,7 +7,7 @@ The design is Mouselab-MDP style (Callaway, Lieder, Krueger & Griffiths, 2017) w
 - **Computation:** clicks that reveal hidden rewards (each click costs points), plus planning time.
 - **Policy complexity (memory):** the chosen path must be walked from memory. Its cost is the turn-coded policy complexity *I(S;A)* in nats.
 
-Current version: **v2.8** (`index.html`). The game can be played at https://lucaie.github.io/overthinking-maze/
+Current version: **v2.8** (`task/`). The game can be played at https://lucaie.github.io/overthinking-maze/
 
 ## One round
 1. **Price card (3 s):** shows this round's click price (2 or 4 pt) and whether there's a time limit.
@@ -36,12 +36,46 @@ One CSV row per round. Key columns:
 - **Attention:** `away_ms`, `away_events` (time the page lost focus, so distraction isn't counted as thinking)
 - **Outcome:** `path_reward`, `paid_for_clicks`, `score`
 
-## Model (`model/`)
-- `agents.py`, `simulate.py`, `figure.py`: VOC agents (balanced, overthinker, under-thinker) simulated on the task with and without a deadline. Findings in [`model/README.md`](model/README.md), results in `summary.txt` and `deadline_effect.png`.
-- `fit_pilot.py`: fits a player's stopping threshold *r* and choice precision *β* to their own click sequences by maximum likelihood.
-  `python fit_pilot.py data.csv '[-8,-4,4,8]' '[-48,-24,24,48]'`
+## Repo layout
+```
+index.html          page markup only (GitHub Pages serves this)
+task/               the game
+  config.js         ← ALL task settings: rewards, prices, timings, deadline, session structure
+  maze.js           path generation, turn codes, nats
+  game.js           session structure, round flow, drawing, input
+  data.js           CSV columns (makeRow), auto-save, end summary, saved-data panel
+  style.css
+analysis/           the model and data analysis (Python)
+  task.py           the task as the model sees it; reads task/config.js, so settings stay in sync
+  agents.py         simulated VOC agents (balanced, overthinker, under-thinker)
+  simulate.py       runs agents × price × deadline → results/
+  fit.py            fits stopping threshold r and choice precision β to player CSVs
+  plots.py          figures → results/
+  results/          sim_results.csv, summary.txt, figures
+data/               player CSVs (copied from the game's end screen)
+```
+
+### Where to make common changes
+| Change | Edit |
+|---|---|
+| Rewards, click prices, steps, timings, deadline rule, number of rounds | `task/config.js` (bump `version`) |
+| Round flow (e.g. add a confidence rating after the choice) | `game.js` (new phase + store it on `T`), then a column in `data.js → makeRow()` |
+| Maze shapes / complexity bands | `maze.js` (bands live in `config.js`) |
+| Agent types, number of simulated mazes | top of `analysis/simulate.py` |
+| Stopping/choice rule or VOC | `analysis/agents.py` / `analysis/task.py → vocs()` |
+| Model-only assumptions (walk accuracy p(I), simulated nats) | `analysis/task.py` |
+| Figures | `analysis/plots.py` |
+
+### Run the analysis
+```
+python analysis/simulate.py           # → results/sim_results.csv, summary.txt
+python analysis/plots.py              # → results/*.png
+python analysis/fit.py data/player.csv
+```
+Findings of model v1 are in [`analysis/README.md`](analysis/README.md).
 
 ## Changelog
+- **Code reorganised (still v2.8, same gameplay and CSV):** game split into `task/` with all settings in `config.js`; `model/` → `analysis/`, with the Python reading the game's config and one shared VOC function.
 - **v2.8:** the centre start square becomes the **done** button once planning starts (after the first reveal, or 1 s after start, so a double-click can't skip a round). Side "done" button removed.
 - **v2.7:** per-player deadline (see above) plus 2 timed practice rounds; logs `deadline_ms`, `natural_plan_ms`. Click prices 1/3 → 2/4 (simulation: at 1 pt, clicking almost everything is optimal, so over-clicking wasn't diagnostic). Demo mode.
 - **v2.6:** click the start square to begin each round; logs `start_wait_ms`.
@@ -54,6 +88,6 @@ One CSV row per round. Key columns:
 - **v1:** fixed 3 shapes, big values always at the last stop, 2 cost blocks. Pilot issues: leaf-only shortcut, memory too easy, zigzag chunkable, order confound, distraction counted as thinking.
 
 ## Run
-Open `index.html` in a browser, or serve it with GitHub Pages (Settings → Pages → Deploy from branch → `main` / root).
+Open `index.html` in a browser (keep the `task/` folder next to it), or serve it with GitHub Pages (Settings → Pages → Deploy from branch → `main` / root).
 
 > Note: data from anyone other than the author needs human-subjects approval first.

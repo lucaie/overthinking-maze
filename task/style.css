@@ -1,0 +1,52 @@
+/* Memory maze styles (moved out of index.html, unchanged). */
+/* VOICE: calm lab instrument, a little playful — a game you play on yourself
+   IDEA: a planning board: hidden stops you pay to flip, then a blank sheet to walk from memory
+   PICTURE: the maze board itself, large, at the top
+   COLOUR and TYPE: deep sea ground, sky for gains, signal pink for losses and the clock; Hanken Grotesk
+   LAYOUT: one column: status strip, timer bar, board, controls; summary + data at the end */
+:root{color-scheme:light dark;--bg:#0a2540;--panel:#0f3157;--line:#285079;--ink:#ffffff;--soft:#b9cde3;--sky:#8fd3ff;--pink:#ff5c8a;--red:#ff3b3b;--node:#163d66}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px)}
+h1{font-weight:300;font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-weight:600;font-size:22px;margin:24px 0 8px}
+p{color:var(--soft);margin:0 0 12px;max-width:65ch}
+#intro,#end,#saved{max-width:760px;margin-inline:auto}p b{color:var(--ink)}
+.strip{display:flex;flex-direction:column;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:12px}
+#game{display:grid;grid-template-columns:210px minmax(0,1fr) 210px;gap:20px;align-items:start;max-width:1240px;margin:0 auto}
+#game.hide{display:none}
+.side{display:flex;flex-direction:column;gap:12px;padding-top:4px}
+.side.right button{width:100%}
+.board svg{max-height:calc(100vh - 56px);width:100%;margin:0 auto}
+@media(max-width:1000px){#game{grid-template-columns:150px minmax(0,1fr) 140px;gap:12px}.msg{font-size:15px}}
+@media(max-width:640px){#game{grid-template-columns:minmax(0,1fr);gap:10px}.strip{flex-direction:row;flex-wrap:wrap;gap:6px 18px;padding-bottom:8px;margin-bottom:6px}.board svg{max-height:none}.side.right{flex-direction:row;flex-wrap:wrap;justify-content:center}.side.right button{width:auto}}
+.strip b{font-weight:700;color:var(--ink)}.strip span{color:var(--soft);white-space:nowrap}
+.price{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700}
+.price.cheap{background:var(--sky);color:#0a2540}.price.dear{background:var(--pink);color:#0a2540}
+.msg{font-size:17px;min-height:2.6em;margin:0}
+.timer{height:8px;border-radius:4px;background:var(--panel);overflow:hidden;margin-bottom:8px;visibility:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--pink)}
+.board{background:var(--panel);border-radius:14px;padding:8px;position:relative}
+.card{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:14px;background:var(--panel);text-align:center;padding:20px}
+.card.on{display:flex}
+@media (prefers-reduced-motion:no-preference){.pulse{animation:pl 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pl{50%{transform:scale(1.15)}}}.card .big{font-size:clamp(40px,10vw,72px);font-weight:700;line-height:1}.card .sub{color:var(--soft);font-size:18px}
+svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+button{font:600 16px "Hanken Grotesk",sans-serif;min-height:44px;padding:0 20px;border-radius:10px;border:0;background:var(--sky);color:#0a2540;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.pad{display:none;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin-top:4px}
+.pad button{padding:0;font-size:20px}.pad.on{display:grid}
+select,input[type=text]{font:16px "Hanken Grotesk",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--soft);font-weight:400}
+.scroll{overflow-x:auto}
+textarea{width:100%;height:160px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:13px/1.4 ui-monospace,monospace;padding:10px}
+.note{font-size:13px;color:var(--soft)}.hide{display:none}
+@media (prefers-reduced-motion:no-preference){.flip{animation:f .25s ease-out;transform-box:fill-box;transform-origin:center}@keyframes f{from{transform:scale(.6);opacity:.2}}}
+.pop{fill:var(--red);font-weight:700;font-size:18px;pointer-events:none;paint-order:stroke;stroke:#0a2540;stroke-width:3px}
+@media (prefers-reduced-motion:no-preference){.pop{animation:up .9s ease-out forwards;transform-box:fill-box}@keyframes up{to{transform:translateY(-26px);opacity:0}}}
+@media(max-width:600px){table{font-size:13px}}

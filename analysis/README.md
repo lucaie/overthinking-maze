@@ -1,8 +1,9 @@
 # Model v1: search-side overthinking agents
 
-`agents.py`: one round of the maze task (3 paths × 6 stops, small ±4/8 values, one big ±24/48 per path at a random position; walk accuracy p(I) falls with turn-coded nats). The agent reveals stops while `kappa · VOC > w · price` (myopic value of computation) and time is left, then chooses with softmax over p(I) × estimated reward.
-
-`simulate.py`: balanced, overthinking and under-thinking agents × price 2/4 × no deadline / per-agent deadline (60% of its own planning time), on 3,000 matched mazes. `figure.py` → `deadline_effect.png`.
+- `task.py`: one round of the maze task as the model sees it (3 paths × 6 stops, small ±4/8 values, one big ±24/48 per path at a random position; walk accuracy p(I) falls with turn-coded nats), and the myopic value of computation `vocs()`. Rewards, steps and prices come from `task/config.js`.
+- `agents.py`: the agent reveals stops while `kappa · VOC > w · price` and time is left, then chooses with softmax over p(I) × estimated reward.
+- `simulate.py`: balanced, overthinking and under-thinking agents × price 2/4 × no deadline / per-agent deadline (60% of its own planning time), on 3,000 matched mazes → `results/`.
+- `plots.py` → `results/deadline_effect.png`. `fit.py`: fits r and β to player data.
 
 ## v1 findings
 - **Only the ratio r = w/κ matters**, so cost blindness and belief error predict identical behaviour: they can't be told apart from choices and clicks with this rule.
