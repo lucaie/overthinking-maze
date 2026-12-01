@@ -9,7 +9,7 @@ const CFG = {
   version: 'v3.1-mine',
 
   // --- Data: rounds + leaderboard go here (Google Apps Script web-app URL). Empty = local only.
-  submitUrl: '',
+  submitUrl: 'https://script.google.com/macros/s/AKfycbz_SbOh7OxDwT05wAmCnKTqZDFfKETDCZwrtf9Drnm-4Qz6xS5nz8f22L0Nv7Y1KDhF/exec',
 
   // --- Mine layout ---
   pathLengths: [8, 8, 8],  // spots in tunnels A, B, C
