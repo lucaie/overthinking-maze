@@ -11,9 +11,11 @@
    ```js
    submitUrl: 'https://script.google.com/macros/s/…/exec',
    ```
-6. Check it: open the URL in a browser. It should say *"overthinking-maze receiver is running"*. Then play the demo-free game once and see the rows appear in the **data** tab.
+6. Check it: open the URL in a browser. It should say *"gold-mine receiver is running"*. Adding `?top=10` to the URL should show `{"top":[]}`. Then play the real game once and check that rows appear in the **data** tab and your score in the **leaderboard** tab.
 
-**Downloading:** File → Download → Comma-separated values (.csv), save into `data/`.
+**Tabs:** `data` = one row per round (the analysis data). `leaderboard` = one row per game (gold, first game on the device or not, optional miner name).
+
+**Downloading:** open the `data` tab → File → Download → Comma-separated values (.csv), save into `data/`.
 
 **Notes**
 - Each finished round is sent as it happens. If a player closes the tab halfway, the rounds they finished are still saved.

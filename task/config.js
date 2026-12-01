@@ -6,38 +6,46 @@
 // After a change, bump `version` so the CSV shows which rules a round was played under.
 // ============================================================
 const CFG = {
-  version: 'v3.0',
+  version: 'v3.1-mine',
 
-  // --- Data: finished rounds are sent here (Google Apps Script web-app URL). Empty = local only.
+  // --- Data: rounds + leaderboard go here (Google Apps Script web-app URL). Empty = local only.
   submitUrl: '',
 
-  // --- Maze ---
-  pathLengths: [8, 8, 8],  // stops on paths A, B, C
+  // --- Mine layout ---
+  pathLengths: [8, 8, 8],  // spots in tunnels A, B, C
   R: 7,                    // grid radius in cells (grid is 2R+1 wide)
 
-  // --- Rewards ---
-  // Each path has a hidden average per stop: mu0 + gap, mu0, mu0 - gap (shuffled across A, B, C).
-  // Each stop's value = round(Normal(path average, sd)). A path is worth the sum of its stops.
+  // --- Gold ---
+  // Each tunnel has a hidden average per spot: mu0 + gap, mu0, mu0 - gap (shuffled across A, B, C).
+  // Each spot = round(Normal(tunnel average, sd)): + gold, 0 plain rock, - hard rock (dynamite costs gold).
   mu0: 2,
   gaps: { similar: 1, different: 4 },
   sd: 2,
 
-  // --- Clicking ---
-  revealMs: 1000,          // each reveal locks the board for this long (clicking costs time)
+  // --- Drilling ---
+  revealMs: 1000,          // each test drill takes this long; the board is locked meanwhile
 
-  // --- Session ---
-  practiceFree: 4,         // untimed practice rounds (also measure natural decision time)
-  practiceTimed: 2,        // practice rounds with the deadline
-  blockMs: 360000,         // each of the 2 parts lasts 6 minutes (as many rounds as you can)
-  demoRounds: 3,
-
-  // --- Deadline (one part has it; covers the whole decision: start -> choice) ---
-  dlFrac: 0.6,             // deadline = dlFrac x median untimed practice decision time
+  // --- Night shift lantern (limits drilling only) ---
+  dlFrac: 0.6,             // lantern = dlFrac x median untimed practice drilling time
   dlMin: 3000,
   dlMax: 20000,
   dlDefault: 8000,         // used if calibration has no data (and in the demo)
 
-  // --- Confidence rating (after each choice, before feedback) ---
+  // --- Picking (same in both shifts) ---
+  pickMs: 5000,            // time to pick a tunnel after drilling; no pick = 0 gold
+  pickWarnMs: 2000,        // the pick bar turns red for the last this-many ms
+
+  // --- Session ---
+  practiceDay: 4,          // day-shift practice rounds (also measure natural drilling time)
+  practiceNight: 2,        // night-shift practice rounds
+  shiftMs: 360000,         // each shift lasts 6 minutes (as many rounds as you like)
+  demoRounds: 3,
+
+  // --- Confidence rating (after each pick, before the dig) ---
   confScale: [1, 2, 3, 4, 5],
   confLabels: ['Guess', 'Certain'],
+
+  // --- Animations ---
+  digStepMs: 160,          // per spot when the crew digs the chosen tunnel
+  leaderboardSize: 10,
 };

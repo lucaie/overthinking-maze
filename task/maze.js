@@ -1,14 +1,13 @@
 // ============================================================
-// MAZE GENERATION: path shapes and hidden values. Pure functions: no drawing, no game state.
+// MINE GENERATION: tunnel shapes and hidden gold. Pure functions: no drawing, no game state.
 // ============================================================
 const PATHS = ['A', 'B', 'C'];
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-const rnd = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const key = c => c[0] + ',' + c[1];
 const gauss = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
 
-// Random self-avoiding path of `len` cells that keeps clear of other paths.
+// Random self-avoiding tunnel of `len` cells that keeps clear of other tunnels.
 function walkFrom(d0, used, len) {
   let pos = [0, 0], dir = d0, cells = [];
   for (let i = 0; i < len; i++) {
@@ -23,7 +22,7 @@ function walkFrom(d0, used, len) {
   return cells;
 }
 
-// Three non-touching paths from the centre, one per entry of CFG.pathLengths.
+// Three non-touching tunnels from camp, one per entry of CFG.pathLengths.
 function genPaths() {
   for (let t = 0; t < 20000; t++) {
     const used = new Set(['0,0']), firsts = shuffle(DIRS).slice(0, 3), out = [];
@@ -33,7 +32,7 @@ function genPaths() {
   return null;
 }
 
-// A round's problem: shapes, hidden path averages and stop values for a gap condition.
+// A round's problem: shapes, hidden tunnel averages and spot values for a gap condition.
 function makeProblem(gapCond) {
   const g = CFG.gaps[gapCond], cells = genPaths();
   const means = shuffle([CFG.mu0 + g, CFG.mu0, CFG.mu0 - g]);

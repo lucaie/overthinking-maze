@@ -2,36 +2,39 @@
 
 A small browser task for studying **overthinking as deliberation beyond the value of computation**. Part of a COGS 188D final project (Option 3, Project B: policy compression, Prof. Lucy Lai, UCSD, fall 2026).
 
-The design is Mouselab-MDP style (Callaway, Lieder, Krueger & Griffiths, 2017). **v3 focuses on computational cost** (following Prof. Lai's feedback): how much do people look before choosing, depending on how different the options are, and does a deadline help those who look too much? Policy complexity and the memory walk (v2.x) are left for future work.
+The design is Mouselab-MDP style (Callaway, Lieder, Krueger & Griffiths, 2017), themed as a gold mine. It focuses on **computational cost** (following Prof. Lai's feedback): how much do people look before choosing, depending on how different the options are, and does a time limit on looking help those who look too much? Policy complexity and the memory walk (v2.x) are left for future work. Full design: project doc `claude/v3_design.md`.
 
-Current version: **v3.0** (`task/`). Play it at https://lucaie.github.io/overthinking-maze/
+Current version: **v3.1-mine** (`task/`). Play it at https://lucaie.github.io/overthinking-maze/
 
 ## One round
-1. **Start:** click the pulsing start square. The decision clock starts here.
-2. **Look:** three paths (A, B, C) of 8 stops each, new random shapes every round. Each path has a hidden average per stop (**+2 + gap, +2, +2 − gap**, shuffled); each stop's value = that average + noise (SD 2). Clicking a stop reveals it after **1 s**, during which the board is locked, so **clicks are free but cost time**.
-3. **Choose:** the A / B / C buttons, any time. You get the chosen path's total.
-4. **Confidence:** "How sure are you that you picked the best path?" 1 (guess) – 5 (certain).
-5. **Feedback:** all values and the three path totals are shown; the best path is highlighted.
+1. **Start:** click your camp.
+2. **Drill:** three tunnels (A, B, C) of 8 spots, new shapes every round. Each tunnel has a hidden average per spot (**+2 + gap, +2, +2 − gap**, shuffled); each spot = that average + noise (SD 2): gold (+), plain rock (0) or hard rock (−, dynamite). Test-drilling a spot is free but takes **1 s** (board locked). Press **Done drilling** to stop.
+   - **Day shift:** lights on, no limit.
+   - **Night shift:** the lantern lasts **60% of the player's natural drilling time** (median of day practice). The cave darkens as it burns; at zero, drilling stops. Tunnels, spots and drilled values stay visible.
+3. **Pick:** **5 s** to choose A/B/C (both shifts). No pick = 0 gold.
+4. **Confidence:** 1 (guess) – 5 (certain).
+5. **Dig + feedback:** the crew digs the chosen tunnel (animation, after all timing), all spots are shown and the A/B/C buttons show each tunnel's total.
 
 **Gap:** *similar* (1) or *different* (4), alternating in shuffled pairs.
 
-## Session structure
-- **Practice:** 4 untimed rounds (these measure the player's natural decision time), then 2 with the deadline.
-- **Two parts of 6 minutes each**, as many rounds as you like (time is the cost of looking). One part has a **decision deadline**, the other none; random order.
-- **Deadline:** 60% of the median untimed practice decision time (start → choice), rounded to 0.5 s, kept within 3–20 s. It covers looking and choosing; if it runs out the round scores 0. 60% came from the simulation sweep (`analysis/v3_sweep.py`): the strictness at which a deadline helps overthinkers more than balanced players whether or not people speed up under pressure.
-- About 15 minutes. **Demo mode** (3 rounds, nothing saved) on the start screen.
+## Session
+- Intro + **2-question comprehension check** (attempts logged).
+- **Practice:** 4 day rounds (calibrate the lantern), then 2 night rounds.
+- **Two 6-minute shifts** (day / night, random order), as many rounds as you like.
+- **End:** total gold, **surprise leaderboard** (top 10, first game per device only; optional miner name), summary, the player's code. No leaderboard is mentioned before the end, to avoid competitive pressure during play.
+- About 15 minutes. **Demo mode** (3 rounds, nothing saved).
 
 ## Data
-- Players type their **student number**; the game turns it into a 12-character code (`player`) and never stores or sends the number itself.
-- Each finished round is **sent to a Google Sheet** (`submitUrl` in `config.js`; setup in [`sheet/SETUP.md`](sheet/SETUP.md)) and also saved in the browser as a backup. The end screen shows the CSV too.
+- **ID:** a random code made once per browser (e.g. `K7Q2-M9XA`); no personal data. `device_session` = 1 for the first game on that device.
+- Each round is **sent automatically to a Google Sheet** (`submitUrl` in `config.js`; setup in [`sheet/SETUP.md`](sheet/SETUP.md)) and saved in the browser as a backup.
 
 One CSV row per round. Key columns:
-- **Design:** `player`, `session`, `version`, `round`, `block` (practice / part1 / part2), `part`, `deadline`, `deadline_ms`, `natural_decision_ms`, `gap_cond`, `gap`, `sd`, `reveal_ms`
-- **Paths:** `mean_*`, `reward_*` (totals), `len_*`, `revealed_*`, `best_path`, `best_mean_path`, `node_values`, `path_cells`
-- **Computation:** `n_clicks`, `clicks` (node, value, time), `leader_after_each_click`, `time_first_click_ms`, `inter_click_ms`, `start_wait_ms`, `decision_ms`, `timed_out`
-- **Choice:** `chosen_path`, `chosen_mean`, `chose_best`, `chose_best_mean`, `leader_at_choice` (highest revealed average), `chose_leader`, `confidence`, `confidence_ms`
+- **Design:** `player`, `session`, `device_session`, `version`, `round`, `block` (practice / shift1 / shift2), `shift` (day/night), `night`, `lantern_ms`, `natural_drill_ms`, `gap_cond`, `gap`, `sd`, `reveal_ms`, `pick_window_ms`, `comp_attempts`
+- **Tunnels:** `mean_*`, `reward_*` (totals), `len_*`, `drilled_*`, `best_path`, `best_mean_path`, `node_values`, `path_cells`
+- **Drilling:** `n_clicks`, `clicks` (node, value, time), `leader_after_each_click`, `time_first_click_ms`, `inter_click_ms`, `start_wait_ms`, `drill_ms`, `drill_ended_by` (done / lantern), `lantern_out`
+- **Choice:** `pick_ms`, `pick_timed_out`, `decision_ms` (drill + pick), `chosen_path`, `chosen_mean`, `chose_best`, `chose_best_mean`, `leader_at_choice`, `chose_leader`, `confidence`, `confidence_ms`
 - **Attention:** `away_ms`, `away_events`
-- **Outcome:** `points`, `total_points`, `block_ms_left`
+- **Outcome:** `points`, `total_points`, `shift_ms_left`
 
 ## Repo layout
 ```
@@ -40,7 +43,7 @@ task/               the game
   config.js         ← ALL task settings: rewards, gaps, timings, deadline, session, submitUrl
   maze.js           path shapes and hidden values
   game.js           session structure, round flow, drawing, input
-  data.js           player code, CSV columns (makeRow), sending, local backup, end summary
+  data.js           device code, CSV columns (makeRow), sending, leaderboard, end summary
   style.css
 analysis/           the model and data analysis (Python)
   v3_sim.py         v3 model: Bayesian VOC agents, gap × deadline, clicks cost time
@@ -50,13 +53,13 @@ analysis/           the model and data analysis (Python)
   agents.py, simulate.py, fit.py, plots.py   v1 model (v2.8 task: click prices, big values)
   results/          sim_results.csv, summary.txt, figures
 data/               player CSVs (v2.x pilots; v3 data from the Google Sheet)
-sheet/              Google Apps Script that receives rounds into a Sheet + setup steps
+sheet/              Google Apps Script: rounds → Sheet, leaderboard; setup steps
 ```
 
 ### Where to make common changes
 | Change | Edit |
 |---|---|
-| Gaps, noise, path lengths, reveal time, block length, deadline rule | `task/config.js` (bump `version`) |
+| Gaps, noise, tunnel lengths, reveal time, lantern rule, pick window, shift length | `task/config.js` (bump `version`) |
 | Round flow (e.g. a new rating) | `game.js` (new phase + store it on `T`), then a column in `data.js → makeRow()` |
 | Where data goes | `submitUrl` in `config.js`, receiver in `sheet/receiver.gs` |
 | v3 model settings / agents | top of `analysis/v3_sim.py` |
@@ -72,6 +75,7 @@ python analysis/simulate.py && python analysis/plots.py    # v1 model
 Findings of model v1 are in [`analysis/README.md`](analysis/README.md).
 
 ## Changelog
+- **v3.1-mine:** gold-mine theme and animations (pickaxe, dust, sparkles, digging cart, gold counter). Separate drilling and picking: **Done drilling**, night-shift **lantern** limits drilling only (cave darkens), then a **5 s pick window** in both shifts. Comprehension check. Random device code instead of student number. Personal bests during play; surprise leaderboard at the end.
 - **v3.0:** computational cost only (memory walk and click prices removed). Paths A/B/C × 8 stops with hidden averages; gap similar (1) vs different (4); SD 2. Free clicks with a 1 s reveal lock-out. Choose with A/B/C buttons; confidence 1–5; feedback shows all path totals (pilot: Bella stopped clicking because rewards "felt random"). Two 6-minute parts (no deadline / 60% decision deadline). Student number → anonymous code; rounds sent to a Google Sheet.
 - **Code reorganised (still v2.8, same gameplay and CSV):** game split into `task/` with all settings in `config.js`; `model/` → `analysis/`, with the Python reading the game's config and one shared VOC function.
 - **v2.8:** the centre start square becomes the **done** button once planning starts (after the first reveal, or 1 s after start, so a double-click can't skip a round). Side "done" button removed.
