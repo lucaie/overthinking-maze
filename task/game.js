@@ -382,9 +382,18 @@ function exitDemo(note) {
   clearTimers(); stopClock(); phase = 'intro'; demo = false; T = null; log = [];
   $('exitBtn').classList.add('hide'); $('conf').classList.remove('on'); show(['intro']); $('introNote').textContent = note || '';
 }
-async function end() {
+async function end(preview = false) {
   clearTimers(); stopClock(); phase = 'end'; show(['end']);
   $('endGold').textContent = total; $('endCode').textContent = pid; showSummary();
+  if (preview) {   // ?endtest: load the real leaderboard, save nothing
+    $('sendNote').textContent = 'TEST VIEW: nothing is saved. This only checks that the high scores load from the sheet.';
+    $('boardBody').innerHTML = '<tr><td colspan="3">Loading the leaderboard…</td></tr>';
+    const top = await fetchTop(); $('nameRow').classList.add('hide');
+    renderBoard(top, { player: 'TEST', session: 'test', gold: total, name: 'TEST VIEW', counts: true });
+    if (!top) $('boardNote').textContent = CFG.submitUrl ? 'Could not load the leaderboard from the sheet.' : 'No sheet URL set.';
+    else $('boardNote').textContent = `Leaderboard loaded from the sheet ✓ (${top.length} saved game${top.length === 1 ? '' : 's'}). "TEST VIEW" is only shown here, not saved.`;
+    return;
+  }
   // leaderboard: the first FINISHED game on this device counts (an accidental refresh doesn't lock someone out)
   const d = deviceInfo(), firstFinished = !(d.finished > 0); d.finished = (d.finished || 0) + 1; saveDevice(d);
   const me = { player: pid, session: sessionId, gold: total, name: '', counts: firstFinished };
@@ -404,3 +413,4 @@ window.addEventListener('beforeunload', e => { if (!demo && !['intro', 'end'].in
 
 $('startBtn').onclick = start; $('demoBtn').onclick = startDemo; $('exitBtn').onclick = () => exitDemo('Demo exited. Nothing was saved.');
 $('verNote').textContent = 'Game version ' + CFG.version;
+if (new URLSearchParams(location.search).has('endtest')) { demo = true; pid = 'TEST'; total = 123; log = []; end(true); }
