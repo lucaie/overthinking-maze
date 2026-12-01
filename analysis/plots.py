@@ -1,6 +1,12 @@
+"""Figures from the simulation. Run after simulate.py:  python analysis/plots.py
+Out: results/deadline_effect.png (with title) and results/deadline_effect_slide.png (for slides).
+"""
 import pandas as pd, numpy as np, matplotlib
+from task import RESULTS
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
-df = pd.read_csv(__file__.rsplit('/', 1)[0] + '/sim_results.csv')
+
+# --- Figure 1: change in payoff with a deadline, per agent and click price ---
+df = pd.read_csv(RESULTS / 'sim_results.csv')
 m = df.groupby(['agent', 'price', 'deadline']).exp_payoff.mean().unstack('deadline')
 d = (m['deadline'] - m['none']).unstack('price')
 order = ['Overthinker (r=0.05)', 'Balanced (r=0.5)', 'Under-thinker (r=1.5)']
@@ -26,7 +32,7 @@ ax.set_title('A deadline costs the overthinker least, and at a high click price 
              loc='left', color=INK, fontsize=18, pad=16)
 fig.text(0.01, 0.01, 'Simulated agents, 3,000 matched mazes per condition. Deadline = 60% of each agent’s own planning time; 1 s per click.',
          color=SOFT, fontsize=11)
-fig.tight_layout(rect=(0, 0.03, 1, 1)); fig.savefig(__file__.rsplit('/', 1)[0] + '/deadline_effect.png', facecolor=BG)
+fig.tight_layout(rect=(0, 0.03, 1, 1)); fig.savefig(RESULTS / 'deadline_effect.png', facecolor=BG)
 ax.set_title('', loc='left'); fig.texts.clear(); fig.set_size_inches(12, 5.6); fig.tight_layout()
-fig.savefig(__file__.rsplit('/', 1)[0] + '/deadline_effect_slide.png', facecolor=BG)
+fig.savefig(RESULTS / 'deadline_effect_slide.png', facecolor=BG)
 print(d.round(2))
