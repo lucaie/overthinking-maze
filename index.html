@@ -26,10 +26,10 @@
     <div class="steps">
       <div class="step"><span class="num">1</span><div class="stepart"><span data-icon="hidden:3"></span><span class="axeico" data-icon="pick:2"></span></div>
         <b>Test-drill</b><p>Click spots to see what's inside. Free, but each drill takes a moment.</p></div>
-      <div class="step"><span class="num">2</span><div class="stepart"><span class="campico" data-icon="tent:3"></span></div>
-        <b>Back to camp</b><p>Click your camp (<b>DONE</b>) when you've seen enough.</p></div>
+      <div class="step"><span class="num">2</span><div class="stepart"><span class="keys"><i class="wide">DONE</i></span></div>
+        <b>Done drilling</b><p>Press <b>DONE</b> (or Space) when you've seen enough.</p></div>
       <div class="step"><span class="num">3</span><div class="stepart"><span class="keys"><i>A</i><i>B</i><i>C</i></span></div>
-        <b>Pick a tunnel</b><p>Click it (or A / B / C) within a few seconds. No pick = no gold.</p></div>
+        <b>Pick a tunnel</b><p>Press A / B / C (buttons or keys) within a few seconds. No pick = no gold.</p></div>
       <div class="step"><span class="num">4</span><div class="stepart"><span data-icon="cart:3"></span></div>
         <b>Dig it</b><p>Your crew digs the whole tunnel: you get <b>every spot</b>, drilled or not.</p></div>
     </div>
@@ -89,6 +89,7 @@
       <div class="timer pick" id="pickbar"><span class="lbl">⏳ PICK A TUNNEL</span><div class="track"><i id="pbar"></i></div></div>
       <p class="result" id="result"></p>
       <p class="msg" id="msg"></p>
+      <button id="doneBtn" class="big done hide" disabled>DONE DRILLING ▶ <small>(SPACE)</small></button>
       <div class="choices" id="choices"><button id="chA" disabled>A</button><button id="chB" disabled>B</button><button id="chC" disabled>C</button></div>
       <button id="nextBtn" class="hide big">NEXT ROUND ▶</button>
       <button id="exitBtn" class="ghost hide">Exit demo</button>
