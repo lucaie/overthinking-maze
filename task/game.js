@@ -413,4 +413,6 @@ window.addEventListener('beforeunload', e => { if (!demo && !['intro', 'end'].in
 
 $('startBtn').onclick = start; $('demoBtn').onclick = startDemo; $('exitBtn').onclick = () => exitDemo('Demo exited. Nothing was saved.');
 $('verNote').textContent = 'Game version ' + CFG.version;
-if (new URLSearchParams(location.search).has('endtest')) { demo = true; pid = 'TEST'; total = 123; log = []; end(true); }
+const QS = new URLSearchParams(location.search);
+if (QS.has('demo')) $('demoBtn').classList.remove('hide');   // demo button only via ?demo (hidden for players)
+if (QS.has('endtest')) { demo = true; pid = 'TEST'; total = 123; log = []; end(true); }
