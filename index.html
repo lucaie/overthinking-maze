@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Memory Maze v2</title>
+<title>Path Choice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="task/style.css">
@@ -12,52 +12,58 @@
 <body>
 <div class="wrap">
   <section id="intro">
-    <h1>The memory maze</h1>
-    <p>Each round shows <b>three paths</b> from the start square. Every stop hides some points, usually small, but <b>one stop on each path hides a big amount</b> (good or bad, up to ±48), and it can be anywhere along the path.</p>
-    <p>You can <b>click a stop to reveal its points, but each click costs you</b>. The price changes from round to round and is shown at the top. Before each round, the price is shown for 3 seconds. Some rounds also have a <b>time limit</b> for looking, set from how long you take in the practice rounds, then 5 seconds to pick.</p>
-    <p>When you've seen enough, pick a path. Then the maze disappears and you <b>walk your path from memory</b> with the arrow keys (6 steps). Walk it correctly and you get its points minus your click costs. Make a mistake and you only pay for the clicks.</p>
-    <p class="note">6 practice rounds (4 without and 2 with a time limit), then 24 real rounds in two parts (with and without a time limit). About 15 minutes. Please stay on this page while playing. Your data appears at the end to copy.</p>
-    <div class="row"><input type="text" id="pid" placeholder="Your initials or nickname" aria-label="Player ID"><button id="startBtn">Start practice</button><button id="demoBtn" class="ghost">Try a demo (nothing saved)</button></div>
+    <h1>Pick the best path</h1>
+    <p>Each round shows <b>three paths</b> (A, B and C) from the start square. Every stop on a path hides some points, and a path is worth <b>the sum of its stops</b>. One path is usually better than the others, but you can't see the points until you look.</p>
+    <p><b>Click a stop to reveal its points.</b> Looking is free, but each reveal takes a moment. When you're ready, <b>pick a path</b> with the A / B / C buttons and you get its points. Then rate how sure you are.</p>
+    <p>After a short practice, there are <b>two parts of 6 minutes</b> each. Play as many rounds as you like and collect as many points as you can. In one part, each decision has a time limit.</p>
+    <p class="note">About 15 minutes. Please stay on this page while playing. Your student number is turned into an anonymous code before anything is saved.</p>
+    <div class="row"><input type="text" id="pid" placeholder="Your student number" aria-label="Student number" autocomplete="off"><button id="startBtn">Start practice</button><button id="demoBtn" class="ghost">Try a demo (nothing saved)</button></div>
     <p class="note" id="introNote"></p>
     <p class="note" id="verNote"></p>
+  </section>
+
+  <section id="brk" class="hide">
+    <h1 id="brkTitle">Part 1 of 2</h1>
+    <p id="brkText"></p>
+    <div class="row"><button id="brkBtn">Start</button></div>
   </section>
 
   <section id="game" class="hide">
     <aside class="side left">
       <div class="strip">
+        <span><b id="sPart">–</b></span>
         <span>Round <b id="sRound">–</b></span>
-        <span>Click price <span id="sCost" class="price">–</span></span>
-        <span>Paid this round <b id="sPaid">0</b></span>
-        <span>Total <b id="sTotal">0</b></span>
+        <span>Time left <b id="sClock">–</b></span>
+        <span>Points <b id="sTotal">0</b></span>
       </div>
       <div class="timer" id="timer"><i id="bar"></i></div>
       <div class="msg" id="msg"></div>
     </aside>
-    <div class="board"><div class="card" id="card"><div class="sub">This round, each click costs</div><div class="big" id="cardPrice">–</div><div class="sub" id="cardDl"></div></div><svg id="svg" viewBox="0 0 520 520" role="img" aria-label="Maze board"></svg></div>
+    <div class="board">
+      <div class="card" id="conf"><div class="sub">How sure are you that you picked the best path?</div><div class="confbtns" id="confBtns"></div><div class="conflabels"><span id="confLo"></span><span id="confHi"></span></div></div>
+      <svg id="svg" viewBox="0 0 600 600" role="img" aria-label="Maze board"></svg>
+    </div>
     <aside class="side right">
+      <div class="choices"><span class="note">Pick a path</span><button id="chA" disabled>A</button><button id="chB" disabled>B</button><button id="chC" disabled>C</button></div>
       <button id="nextBtn" class="hide">Next round</button>
       <button id="exitBtn" class="ghost hide">Exit demo</button>
-      <div class="pad" id="pad">
-        <span></span><button data-k="ArrowUp" aria-label="Up">↑</button><span></span>
-        <button data-k="ArrowLeft" aria-label="Left">←</button><button data-k="ArrowDown" aria-label="Down">↓</button><button data-k="ArrowRight" aria-label="Right">→</button>
-      </div>
     </aside>
   </section>
 
   <section id="end" class="hide">
-    <h1>Done. Here's how you played</h1>
-    <p>Averages per round, real rounds only.</p>
-    <div class="scroll"><table><thead><tr><th>Condition</th><th>Clicks</th><th>Planning (s)</th><th>Chose best</th><th>Walk correct</th><th>Avg score</th></tr></thead><tbody id="sumBody"></tbody></table></div>
+    <h1>Done. Thank you!</h1>
+    <p id="sendNote"></p>
+    <p>Your averages per round (practice not included):</p>
+    <div class="scroll"><table><thead><tr><th>Condition</th><th>Rounds</th><th>Clicks</th><th>Decision (s)</th><th>Chose best</th><th>Confidence</th><th>Points</th></tr></thead><tbody id="sumBody"></tbody></table></div>
     <h2>Your data (one row per round)</h2>
-    <p class="note">This page can't download files: copy the CSV and paste it into a file (e.g. <code>mydata.csv</code>).</p>
     <textarea id="csv" readonly></textarea>
-    <div class="row"><button id="copyBtn">Copy CSV</button><button id="againBtn" class="ghost">Play again</button><span id="copied" class="note"></span></div>
+    <div class="row"><button id="copyBtn">Copy CSV</button><span id="copied" class="note"></span></div>
   </section>
 
   <section id="saved">
     <h2>Saved data on this device</h2>
-    <p class="note">Every finished round is saved automatically in this browser, by player ID. It stays here between visits, but only on this device and browser.</p>
-    <div class="row"><select id="savedSel" aria-label="Player ID"></select><button id="showBtn" class="ghost">Show CSV</button><button id="copySavedBtn" class="ghost">Copy CSV</button><button id="delBtn" class="ghost">Delete this ID</button></div>
+    <p class="note">Every finished round is also saved in this browser, by player code.</p>
+    <div class="row"><select id="savedSel" aria-label="Player code"></select><button id="showBtn" class="ghost">Show CSV</button><button id="copySavedBtn" class="ghost">Copy CSV</button><button id="delBtn" class="ghost">Delete this ID</button></div>
     <p class="note" id="savedInfo"></p>
     <textarea id="savedCsv" readonly class="hide"></textarea>
   </section>

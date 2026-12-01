@@ -1,193 +1,211 @@
 // ============================================================
-// GAME: session structure, round flow, drawing and input.
-// Round phases: card -> ready -> plan -> choose -> hide -> walk -> feedback
+// GAME: session plan, round flow, drawing and input.
+// Session: practice -> break -> part 1 (6 min) -> break -> part 2 (6 min) -> end.
+//          One part has a decision deadline; the order is random.
+// Round phases: ready -> plan (reveal stops, choose A/B/C) -> conf -> feedback
 // Loaded last (after config.js, maze.js, data.js).
 // ============================================================
 const S = 40, svg = $('svg'), msg = $('msg');
-const KEYDIR = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
-const PRACTICE = CFG.practiceFree + CFG.practiceTimed;
 
 // --- Session state ---
-let dlMs = CFG.defaultDeadlineMs, naturalMs = '', demo = false, trials = [], ti = 0, T = null, total = 0, log = [], phase = 'intro', timers = [], raf = null, pid = '', sessionId = '';
+let pid = '', sessionId = '', demo = false, plan = [], seg = 0, segRound = 0, roundNo = 0, blockEnd = null, clock = null;
+let dlMs = CFG.dlDefault, naturalMs = '', T = null, total = 0, log = [], phase = 'intro', timers = [], raf = null, gapQueue = [];
 
-// ---------- Session structure ----------
-function buildTrials() {
-  // practice: fresh mazes. Real: each of CFG.pairs problems appears once per block (same paths and rewards,
-  // different rotation/mirror, same click price), plus unpaired fillers in each block.
-  trials = []; const mix = n => shuffle(Array.from({ length: n }, (_, i) => CFG.costs[i % 2]));
-  mix(CFG.practiceFree).forEach((c, i) => trials.push({ block: 'practice', cost: c, deadline: false, prob: makeProblem('practice' + (i + 1)), xf: [0, false] }));
-  mix(CFG.practiceTimed).forEach((c, i) => trials.push({ block: 'practice', cost: c, deadline: true, prob: makeProblem('practice' + (CFG.practiceFree + i + 1)), xf: [0, false] }));
-  const costs = mix(CFG.pairs), probs = costs.map((c, i) => ({ ...makeProblem('P' + (i + 1)), cost: c }));
-  const xfs = probs.map(() => shuffle(Array.from({ length: 8 }, (_, k) => [k % 4, k >= 4])).slice(0, 2));
-  shuffle([false, true]).forEach((dl, b) => {
-    const list = probs.map((p, i) => ({ block: 'block' + (b + 1), cost: p.cost, deadline: dl, prob: p, xf: xfs[i][b], copy: b + 1 }));
-    mix(CFG.fillers).forEach((c, f) => list.push({ block: 'block' + (b + 1), cost: c, deadline: dl, prob: makeProblem('F' + (b + 1) + '_' + (f + 1)), xf: [0, false], copy: '' }));
-    shuffle(list).forEach(t => trials.push(t));
-  });
+const nextGap = () => { if (!gapQueue.length) gapQueue = shuffle(Object.keys(CFG.gaps)); return gapQueue.pop(); };  // balanced in pairs
+const now = () => performance.now();
+function clearTimers() { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); $('timer').style.visibility = 'hidden'; }
+function show(id) { ['intro', 'game', 'brk', 'end', 'saved'].forEach(s => $(s).classList.toggle('hide', !id.includes(s))); }
+
+// ---------- Session plan ----------
+function buildPlan() {
+  const practice = [...Array(CFG.practiceFree).fill(false), ...Array(CFG.practiceTimed).fill(true)];
+  const order = shuffle([false, true]);
+  return [{ kind: 'practice', rounds: practice },
+    { kind: 'break', part: 1, deadline: order[0] }, { kind: 'block', part: 1, deadline: order[0] },
+    { kind: 'break', part: 2, deadline: order[1] }, { kind: 'block', part: 2, deadline: order[1] }, { kind: 'end' }];
 }
 
-// Per-player deadline: dlFrac x median planning time in the untimed practice rounds.
-function calibrate() {
-  const pr = log.filter(r => r.block === 'practice' && !r.deadline).map(r => r.planning_time_ms).sort((a, b) => a - b);
-  if (!pr.length) return; const m = pr.length % 2 ? pr[(pr.length - 1) / 2] : (pr[pr.length / 2 - 1] + pr[pr.length / 2]) / 2; naturalMs = Math.round(m);
+function runSegment() {
+  const s = plan[seg]; segRound = 0; gapQueue = [];
+  if (s.kind === 'practice' || s.kind === 'demo') { show(['game']); newRound(); }
+  else if (s.kind === 'break') showBreak(s);
+  else if (s.kind === 'block') { blockEnd = now() + CFG.blockMs; startClock(); show(['game']); newRound(); }
+  else end();
+}
+
+function showBreak(s) {
+  clearTimers(); stopClock(); phase = 'break'; show(['brk']);
+  const secs = Math.round(CFG.blockMs / 1000), dur = secs % 60 ? `${secs} seconds` : `${secs / 60} minutes`;
+  $('brkTitle').textContent = s.part === 1 ? 'Practice done. Part 1 of 2' : 'Part 2 of 2';
+  $('brkText').innerHTML = `You have <b>${dur}</b>. Play as many rounds as you like and collect as many points as you can. `
+    + (s.deadline ? `In this part, each decision has a <b>time limit of ${dlMs / 1000} seconds</b>, from clicking start until you pick a path. If time runs out first, the round scores 0.`
+      : 'In this part there is <b>no time limit</b> per decision.');
+}
+
+function calibrate() {  // natural decision time = median of untimed practice decisions
+  const d = log.filter(r => r.block === 'practice' && !r.deadline && r.decision_ms !== '').map(r => r.decision_ms).sort((a, b) => a - b);
+  if (!d.length) return; const m = d.length % 2 ? d[(d.length - 1) / 2] : (d[d.length / 2 - 1] + d[d.length / 2]) / 2; naturalMs = Math.round(m);
   dlMs = Math.round(Math.min(CFG.dlMax, Math.max(CFG.dlMin, CFG.dlFrac * m)) / 500) * 500;
 }
 
-function clearTimers() { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); $('timer').style.visibility = 'hidden'; }
+// Block clock (time left in this part)
+function startClock() { stopClock(); const tick = () => { const left = Math.max(0, blockEnd - now()), s = Math.ceil(left / 1000); $('sClock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }; tick(); clock = setInterval(tick, 250); }
+function stopClock() { clearInterval(clock); clock = null; $('sClock').textContent = '–'; }
 
 // ---------- Round flow ----------
-// 1. Price card
-function newTrial() {
-  clearTimers(); const t = trials[ti], paths = {}, [rot, mir] = t.xf;
-  LEVELS.forEach(n => {
-    const q = t.prob.paths[n], cells = q.cells.map(c => tf(c, rot, mir));
-    paths[n] = { cells, acts: acts(cells), nats: nats(cells), bigAt: q.bigAt, vals: q.vals.slice(), shown: cells.map(() => false) };
-  });
+function newRound() {
+  clearTimers();
+  const s = plan[seg], deadline = s.kind === 'practice' || s.kind === 'demo' ? s.rounds[segRound] : s.deadline;
+  const prob = makeProblem(nextGap()), paths = {};
+  PATHS.forEach(n => { const q = prob.paths[n]; paths[n] = { ...q, shown: q.cells.map(() => false) }; });
   // T = everything recorded about the current round (turned into a CSV row by makeRow in data.js)
-  T = { ...t, paths, clicks: [], leaders: [], t0: null, tDone: null, tChoice: null, chosen: null, walk: [], walkCells: [], timedOut: false, froze: false, away: [], awayStart: null };
-  phase = 'card'; render(); status(); msg.textContent = 'Get ready…';
-  $('nextBtn').classList.add('hide'); $('pad').classList.remove('on');
-  const card = $('card'), cp = $('cardPrice'); cp.textContent = t.cost + (t.cost === 1 ? ' point' : ' points'); cp.style.color = t.cost === CFG.costs[0] ? 'var(--sky)' : 'var(--pink)';
-  $('cardDl').textContent = t.deadline ? `You'll have ${dlMs / 1000} seconds to look.` : 'No time limit this round.'; card.classList.add('on');
-  timers.push(setTimeout(() => { card.classList.remove('on'); T.tCardEnd = performance.now(); phase = 'ready'; render(); msg.textContent = 'Click the start square to begin the round.'; }, CFG.cardMs));
+  T = { block: s.kind === 'block' ? 'part' + s.part : 'practice', part: s.part || '', deadline, prob, paths, clicks: [], leaders: [],
+    t0: null, tChoice: null, chosen: null, confidence: null, timedOut: false, revealing: null, away: [], awayStart: null, tShown: now() };
+  phase = 'ready'; render(); status(); setChoices(false);
+  $('nextBtn').classList.add('hide'); $('conf').classList.remove('on');
+  const prac = s.kind === 'practice' ? `Practice ${segRound + 1} of ${s.rounds.length}. ` : '';
+  msg.innerHTML = prac + (deadline ? `<b>Time limit: ${dlMs / 1000} s</b> to look and pick. ` : '') + 'Click the start square to begin.';
 }
 
-// 2. Plan (clicking reveals values); starts when the start square is clicked
-function startPlan() {
-  const t = trials[ti]; T.t0 = performance.now(); T.doneReady = false; phase = 'plan'; render();
-  timers.push(setTimeout(() => { if (phase === 'plan' && !T.doneReady) { T.doneReady = true; render(); } }, CFG.doneDelayMs));
-  const prac = t.block === 'practice' ? 'Practice. ' : '';
-  msg.innerHTML = prac + (t.deadline ? `Time limit: ${dlMs / 1000} s to look. ` : '') + 'Click stops to reveal points, then click <b>done</b> in the middle to choose.' + (t.deadline ? ` Then you have ${CFG.choiceMs / 1000} s to pick.` : '');
-  if (t.deadline) {
-    $('timer').style.visibility = 'visible'; const end = T.t0 + dlMs;
-    const tick = () => { const f = Math.max(0, (end - performance.now()) / dlMs); $('bar').style.width = (f * 100) + '%'; if (f > 0 && phase === 'plan') raf = requestAnimationFrame(tick); }; tick();
-    timers.push(setTimeout(() => { if (phase === 'plan') { T.timedOut = true; toChoose(); msg.textContent = `Time's up! Pick a path within ${CFG.choiceMs / 1000} s.`; } }, dlMs));
-  }
-}
-
-// 3. Choose
-function toChoose() {
-  phase = 'choose'; T.tDone = performance.now(); clearTimers(); render();
+function startRound() {
+  T.tReady = now(); T.t0 = T.tReady; phase = 'plan'; render(); setChoices(true);
+  msg.innerHTML = 'Click stops to reveal their points (each takes a moment). Pick a path with the <b>A / B / C</b> buttons when you\'re ready.';
   if (T.deadline) {
-    $('timer').style.visibility = 'visible'; const end = T.tDone + CFG.choiceMs;
-    const tick = () => { const f = Math.max(0, (end - performance.now()) / CFG.choiceMs); $('bar').style.width = (f * 100) + '%'; if (f > 0 && phase === 'choose') raf = requestAnimationFrame(tick); }; tick();
-    timers.push(setTimeout(() => { if (phase === 'choose') { T.froze = true; T.tChoice = performance.now(); finish(); } }, CFG.choiceMs));
+    $('timer').style.visibility = 'visible'; const end = T.t0 + dlMs;
+    const tick = () => { const f = Math.max(0, (end - now()) / dlMs); $('bar').style.width = (f * 100) + '%'; if (f > 0 && phase === 'plan') raf = requestAnimationFrame(tick); }; tick();
+    timers.push(setTimeout(() => { if (phase === 'plan') { T.timedOut = true; finish(); } }, dlMs));
   }
 }
 
-// 4. Hide, then 5. walk from memory
-function startHide() {
-  phase = 'hide'; render(); msg.textContent = 'Remember your path…';
-  timers.push(setTimeout(() => { phase = 'walk'; T.tWalk = performance.now(); render(); $('pad').classList.add('on'); msg.textContent = `Walk your path from the start with the arrow keys (${CFG.steps} steps).`; }, CFG.hideMs));
-}
-function step(k) {
-  if (phase !== 'walk' || !KEYDIR[k]) return; const d = KEYDIR[k], last = T.walkCells.length ? T.walkCells[T.walkCells.length - 1] : [0, 0];
-  T.walkCells.push([last[0] + d[0], last[1] + d[1]]); T.walk.push({ k: k.replace('Arrow', ''), t: Math.round(performance.now() - T.tWalk) }); render();
-  if (T.walkCells.length === CFG.steps) finish();
+function reveal(n, i) {
+  const p = T.paths[n]; T.revealing = [n, i];
+  T.clicks.push({ node: n + (i + 1), value: p.vals[i], t: Math.round(now() - T.t0) }); render();
+  timers.push(setTimeout(() => {
+    if (phase !== 'plan') return;
+    p.shown[i] = true; T.revealing = null; T.leaders.push(leader()); render();
+  }, CFG.revealMs));
 }
 
-// 6. Score, log and show feedback
+function choose(n) {
+  if (phase !== 'plan' || T.revealing) return;
+  T.chosen = n; T.tChoice = now(); clearTimers(); setChoices(false); phase = 'conf'; render();
+  $('conf').classList.add('on'); msg.textContent = 'How sure are you that you picked the best path?';
+}
+
+function rate(k) { if (phase !== 'conf') return; T.confidence = k; T.tConf = now(); $('conf').classList.remove('on'); finish(); }
+
 function finish() {
-  cameBack(); clearTimers(); const p = T.froze ? null : T.paths[T.chosen]; let err = null;
-  if (p) for (let i = 0; i < CFG.steps; i++) if (key(T.walkCells[i]) !== key(p.cells[i])) { err = i + 1; break; }
-  const sums = LEVELS.map(n => T.paths[n].vals.reduce((a, b) => a + b, 0)), best = LEVELS[sums.indexOf(Math.max(...sums))];
-  const reward = p ? sums[LEVELS.indexOf(T.chosen)] : 0, paid = T.clicks.length * T.cost, score = (p && !err ? reward : 0) - paid;
-  if (T.block !== 'practice') total += score;
-  const row = makeRow({ p, err, sums, best, reward, paid, score });
-  log.push(row); if (!demo) saveRow(row);
-  phase = 'feedback'; render(); $('pad').classList.remove('on'); status();
-  msg.textContent = T.froze ? `No path picked in time, so no path points. You paid ${paid}. Round score: ${score}.` : ((err ? `Wrong step at ${err}, so no path points.` : `Correct walk! Path worth ${reward > 0 ? '+' : ''}${reward}.`) + ` You paid ${paid}. Round score: ${score}. ` + (T.chosen === best ? 'You picked the best path.' : 'The highlighted path wasn\'t the best one.'));
+  cameBack(); clearTimers(); setChoices(false); $('conf').classList.remove('on');
+  const totals = Object.fromEntries(PATHS.map(n => [n, T.paths[n].vals.reduce((a, b) => a + b, 0)]));
+  const best = PATHS.reduce((a, b) => totals[b] > totals[a] ? b : a), bestMean = PATHS.reduce((a, b) => T.paths[b].mean > T.paths[a].mean ? b : a);
+  const lead = leader(), points = T.chosen ? totals[T.chosen] : 0;
+  if (T.block !== 'practice') total += points;
+  T.blockLeft = blockEnd ? Math.max(0, Math.round(blockEnd - now())) : ''; roundNo++;
+  const row = makeRow({ totals, best, bestMean, leader: lead, points });
+  log.push(row); if (!demo) { saveRow(row); sendRow(row); }
+  phase = 'feedback'; T.totals = totals; T.best = best; render(); status();
+  const fmt = v => (v > 0 ? '+' : '') + v;
+  msg.innerHTML = T.timedOut ? `<b>Time's up</b>, no path picked, so 0 points. The best path was <b>${best}</b> (${fmt(totals[best])}).`
+    : `You picked <b>${T.chosen}</b>: <b>${fmt(points)}</b> points. ` + (T.chosen === best ? 'That was the best path!' : `The best was <b>${best}</b> (${fmt(totals[best])}).`);
   $('nextBtn').classList.remove('hide'); $('nextBtn').focus();
 }
 
 $('nextBtn').onclick = () => {
-  ti++; if (ti >= trials.length) return demo ? exitDemo('Demo finished. Nothing was saved.') : end();
-  if (!demo && ti === CFG.practiceFree) calibrate(); newTrial();
+  const s = plan[seg]; segRound++;
+  if (s.kind === 'practice') { if (segRound === CFG.practiceFree) calibrate(); if (segRound < s.rounds.length) return newRound(); }
+  else if (s.kind === 'demo') { if (segRound < s.rounds.length) return newRound(); return exitDemo('Demo finished. Nothing was saved.'); }
+  else if (s.kind === 'block' && now() < blockEnd) return newRound();
+  seg++; runSegment();
 };
+$('brkBtn').onclick = () => { seg++; runSegment(); };
 
 // ---------- Drawing ----------
 const px = ([x, y]) => [(x + CFG.R) * S + S / 2, (y + CFG.R) * S + S / 2];
-const sumShown = p => p.vals.reduce((s, v, i) => s + (p.shown[i] ? v : 0), 0);
-const leader = () => { const s = LEVELS.map(n => sumShown(T.paths[n])), m = Math.max(...s); return s.filter(v => v === m).length > 1 ? 'tie' : LEVELS[s.indexOf(m)]; };
+const revealedMean = p => { const v = p.vals.filter((_, i) => p.shown[i]); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+const leader = () => {  // path with the highest average of the stops revealed so far
+  const m = PATHS.map(n => revealedMean(T.paths[n])), ok = m.filter(v => v !== null); if (!ok.length) return 'none';
+  const top = Math.max(...ok); return m.filter(v => v === top).length > 1 ? 'tie' : PATHS[m.indexOf(top)];
+};
 
 function render(hover) {
-  let h = ''; const W = (2 * CFG.R + 1) * S;
+  const W = (2 * CFG.R + 1) * S, M = 44; svg.setAttribute('viewBox', `${-M} ${-M} ${W + 2 * M} ${W + 2 * M}`);   // margin for path labels
+  let h = '';
   for (let i = 0; i <= 2 * CFG.R + 1; i++) h += `<line x1="${i * S}" y1="0" x2="${i * S}" y2="${W}" stroke="var(--line)" opacity=".35"/><line x1="0" y1="${i * S}" x2="${W}" y2="${i * S}" stroke="var(--line)" opacity=".35"/>`;
-  const st = px([0, 0]);
-  if (phase === 'card' || phase === 'plan' || phase === 'choose' || phase === 'feedback') {
-    LEVELS.forEach(n => {
-      const p = T.paths[n], pts = [st, ...p.cells.map(px)].map(q => q.join(',')).join(' '), hi = hover === n || (phase === 'feedback' && T.chosen === n);
+  const st = px([0, 0]), fb = phase === 'feedback';
+  if (T) {
+    PATHS.forEach(n => {
+      const p = T.paths[n], pts = [st, ...p.cells.map(px)].map(q => q.join(',')).join(' '), hi = hover === n || ((phase === 'conf' || fb) && T.chosen === n);
       h += `<polyline points="${pts}" fill="none" stroke="${hi ? 'var(--sky)' : 'var(--line)'}" stroke-width="${hi ? 7 : 4}" stroke-linecap="round" stroke-linejoin="round"/>`;
     });
-    LEVELS.forEach(n => {
-      const p = T.paths[n]; p.cells.forEach((c, i) => {
-        const [x, y] = px(c), show = p.shown[i] || phase === 'feedback', v = p.vals[i];
-        const col = !show ? 'var(--node)' : (v > 0 ? 'var(--sky)' : 'var(--pink)');
-        h += `<g data-p="${n}" data-i="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="16" fill="${col}" stroke="${hover === n ? 'var(--sky)' : 'var(--line)'}" stroke-width="2" class="${p.shown[i] && phase === 'plan' ? 'flip' : ''}"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="${show ? '#0a2540' : 'var(--soft)'}" pointer-events="none">${show ? (v > 0 ? '+' : '') + v : '?'}</text></g>`;
+    PATHS.forEach(n => {
+      const p = T.paths[n];
+      p.cells.forEach((c, i) => {
+        const [x, y] = px(c), shown = p.shown[i] || fb, v = p.vals[i], loading = T.revealing && T.revealing[0] === n && T.revealing[1] === i;
+        const col = !shown ? 'var(--node)' : (v > 0 ? 'var(--sky)' : v < 0 ? 'var(--pink)' : 'var(--soft)');
+        h += `<g data-p="${n}" data-i="${i}" style="cursor:${phase === 'plan' && !shown ? 'pointer' : 'default'}"><circle cx="${x}" cy="${y}" r="15" fill="${col}" stroke="var(--line)" stroke-width="2" class="${p.shown[i] && phase === 'plan' ? 'flip' : ''}"/>`
+          + (loading ? `<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="var(--sky)" stroke-width="3" stroke-dasharray="30 70" class="loading"/>` : '')
+          + `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="${shown ? '#0a2540' : 'var(--soft)'}" pointer-events="none">${shown ? (v > 0 ? '+' : '') + v : (loading ? '' : '?')}</text></g>`;
       });
+      // path label beyond the last stop (with the total in feedback)
+      const a = p.cells[p.cells.length - 1], b = p.cells[p.cells.length - 2] || [0, 0], dx = a[0] - b[0], dy = a[1] - b[1];
+      const lab = fb ? `${n} ${T.totals[n] > 0 ? '+' : ''}${T.totals[n]}` : n, w = fb ? 58 : 26;
+      const off = 15 + 6 + (dx ? w / 2 : 13), [ax, ay] = px(a), lx = ax + dx * off, ly = ay + dy * off;   // just past the last stop
+      h += `<rect x="${lx - w / 2}" y="${ly - 13}" width="${w}" height="26" rx="13" fill="${fb && n === T.best ? 'var(--sky)' : 'var(--panel)'}" stroke="var(--soft)"/><text x="${lx}" y="${ly + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${fb && n === T.best ? '#0a2540' : 'var(--ink)'}">${lab}</text>`;
     });
-  } else if (phase === 'walk') {
-    h += `<polyline points="${[st, ...T.walkCells.map(px)].map(q => q.join(',')).join(' ')}" fill="none" stroke="var(--sky)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
-    T.walkCells.forEach(c => { const [x, y] = px(c); h += `<circle cx="${x}" cy="${y}" r="8" fill="var(--sky)"/>`; });
   }
-  if (phase !== 'hide') {
-    const isDone = phase === 'plan' && T.doneReady, live = phase === 'ready' || isDone;
-    h += `<rect data-start="1" class="${live ? 'pulse' : ''}" style="cursor:${live ? 'pointer' : 'default'}" x="${st[0] - 20}" y="${st[1] - 20}" width="40" height="40" rx="8" fill="${isDone ? 'var(--sky)' : 'var(--pink)'}"/><text x="${st[0]}" y="${st[1] + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#0a2540" pointer-events="none">${isDone ? 'done' : 'start'}</text>`;
-  }
+  const live = phase === 'ready';
+  h += `<rect data-start="1" class="${live ? 'pulse' : ''}" style="cursor:${live ? 'pointer' : 'default'}" x="${st[0] - 18}" y="${st[1] - 18}" width="36" height="36" rx="8" fill="${live ? 'var(--pink)' : 'var(--line)'}"/><text x="${st[0]}" y="${st[1] + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#0a2540" pointer-events="none">${live ? 'start' : ''}</text>`;
   svg.innerHTML = h;
 }
 
 function status() {
-  $('sRound').textContent = demo ? 'demo ' + (ti + 1) + ' / ' + trials.length : T.block === 'practice' ? 'practice' : (ti - PRACTICE + 1) + ' / ' + (trials.length - PRACTICE);
-  const c = $('sCost'); c.textContent = T.cost + ' pt'; c.className = 'price ' + (T.cost === CFG.costs[0] ? 'cheap' : 'dear'); $('sPaid').textContent = T.clicks.length * T.cost; $('sTotal').textContent = total;
+  const s = plan[seg];
+  $('sPart').textContent = demo ? 'demo' : s.kind === 'practice' ? 'practice' : `part ${s.part} of 2`;
+  $('sRound').textContent = s.kind === 'block' ? log.filter(r => r.block === 'part' + s.part).length + (phase === 'feedback' ? 0 : 1) : segRound + 1;
+  $('sTotal').textContent = total;
 }
-
-function pop(c, cost) {
-  const [x, y] = px(c), t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-  t.setAttribute('x', x + 14); t.setAttribute('y', y - 14); t.setAttribute('class', 'pop'); t.textContent = '−' + cost; svg.appendChild(t);
-  timers.push(setTimeout(() => t.remove(), 900));
-}
+function setChoices(on) { PATHS.forEach(n => { $('ch' + n).disabled = !on; }); }
 
 // ---------- Input ----------
 svg.addEventListener('click', e => {
-  if (phase === 'ready' && e.target.closest('[data-start]')) { T.tReady = performance.now(); startPlan(); return; }
-  if (phase === 'plan' && T.doneReady && e.target.closest('[data-start]')) { toChoose(); msg.textContent = 'Click any stop on the path you want.'; return; }
-  const g = e.target.closest('g[data-p]'); if (!g) return; const n = g.dataset.p, i = +g.dataset.i, p = T.paths[n];
-  if (phase === 'plan' && !p.shown[i]) { p.shown[i] = true; T.clicks.push({ node: n + (i + 1), value: p.vals[i], t: Math.round(performance.now() - T.t0) }); T.leaders.push(leader()); T.doneReady = true; render(); status(); pop(p.cells[i], T.cost); }
-  else if (phase === 'choose') { T.chosen = n; T.tChoice = performance.now(); clearTimers(); startHide(); }
+  if (phase === 'ready' && e.target.closest('[data-start]')) return startRound();
+  const g = e.target.closest('g[data-p]'); if (!g || phase !== 'plan' || T.revealing) return;
+  const n = g.dataset.p, i = +g.dataset.i; if (!T.paths[n].shown[i]) reveal(n, i);
 });
-svg.addEventListener('mousemove', e => { if (phase !== 'choose') return; const g = e.target.closest('g[data-p]'); render(g ? g.dataset.p : null); });
-document.addEventListener('keydown', e => { if (KEYDIR[e.key] && phase === 'walk') { e.preventDefault(); step(e.key); } });
-$('pad').addEventListener('click', e => { const b = e.target.closest('button'); if (b) step(b.dataset.k); });
+PATHS.forEach(n => {
+  const b = $('ch' + n); b.onclick = () => choose(n);
+  b.onmouseenter = () => { if (phase === 'plan') render(n); }; b.onmouseleave = () => { if (phase === 'plan') render(); };
+});
+$('confBtns').innerHTML = CFG.confScale.map(k => `<button data-k="${k}">${k}</button>`).join('');
+$('confLo').textContent = CFG.confLabels[0]; $('confHi').textContent = CFG.confLabels[1];
+$('confBtns').addEventListener('click', e => { const b = e.target.closest('button'); if (b) rate(+b.dataset.k); });
+document.addEventListener('keydown', e => { if (phase === 'conf' && CFG.confScale.includes(+e.key)) rate(+e.key); });
 
-// Focus tracking: time spent away from the page during a round
-const goneAway = () => { if (T && ['plan', 'choose', 'hide', 'walk'].includes(phase) && T.awayStart === null) T.awayStart = performance.now(); };
-const cameBack = () => { if (T && T.awayStart !== null) { T.away.push({ from: Math.round(T.awayStart - T.t0), to: Math.round(performance.now() - T.t0), phase }); T.awayStart = null; } };
+// Focus tracking: time spent away from the page during a decision
+const goneAway = () => { if (T && ['plan', 'conf'].includes(phase) && T.awayStart === null) T.awayStart = now(); };
+const cameBack = () => { if (T && T.awayStart !== null) { T.away.push({ from: Math.round(T.awayStart - T.t0), to: Math.round(now() - T.t0), phase }); T.awayStart = null; } };
 window.addEventListener('blur', goneAway); window.addEventListener('focus', cameBack);
 document.addEventListener('visibilitychange', () => document.hidden ? goneAway() : cameBack());
 
 // ---------- Start, demo, end ----------
 function start() {
-  demo = false; dlMs = CFG.defaultDeadlineMs; naturalMs = ''; $('exitBtn').classList.add('hide'); $('introNote').textContent = '';
-  pid = ($('pid').value || 'anon').trim().slice(0, 30); sessionId = new Date().toISOString(); $('saved').classList.add('hide');
-  buildTrials(); ti = 0; total = 0; log = [];
-  $('intro').classList.add('hide'); $('end').classList.add('hide'); $('game').classList.remove('hide'); newTrial();
+  const id = $('pid').value.trim();
+  if (!id) { $('introNote').textContent = 'Please type your student number first.'; $('pid').focus(); return; }
+  demo = false; pid = playerCode(id); sessionId = new Date().toISOString(); dlMs = CFG.dlDefault; naturalMs = ''; total = 0; log = []; roundNo = 0; blockEnd = null;
+  $('introNote').textContent = ''; $('exitBtn').classList.add('hide'); plan = buildPlan(); seg = 0; runSegment();
 }
 function startDemo() {
-  demo = true; pid = 'demo'; sessionId = ''; log = []; total = 0; ti = 0; dlMs = CFG.demoDeadline;
-  trials = [{ block: 'practice', cost: CFG.costs[0], deadline: false }, { block: 'practice', cost: CFG.costs[1], deadline: true }, { block: 'practice', cost: CFG.costs[1], deadline: false }]
-    .map((t, i) => ({ ...t, prob: makeProblem('demo' + (i + 1)), xf: [0, false] }));
-  $('exitBtn').classList.remove('hide'); $('intro').classList.add('hide'); $('saved').classList.add('hide'); $('end').classList.add('hide'); $('game').classList.remove('hide'); newTrial();
+  demo = true; pid = 'demo'; sessionId = ''; dlMs = CFG.dlDefault; total = 0; log = []; roundNo = 0; blockEnd = null;
+  plan = [{ kind: 'demo', rounds: [false, true, false].slice(0, CFG.demoRounds) }]; seg = 0;
+  $('exitBtn').classList.remove('hide'); runSegment();
 }
 function exitDemo(note) {
-  clearTimers(); phase = 'intro'; demo = false; T = null; log = []; $('exitBtn').classList.add('hide'); $('card').classList.remove('on'); $('pad').classList.remove('on');
-  $('game').classList.add('hide'); $('intro').classList.remove('hide'); $('saved').classList.remove('hide'); refreshPanel(); $('introNote').textContent = note || '';
+  clearTimers(); stopClock(); phase = 'intro'; demo = false; T = null; log = [];
+  $('exitBtn').classList.add('hide'); $('conf').classList.remove('on'); show(['intro', 'saved']); refreshPanel(); $('introNote').textContent = note || '';
 }
 function end() {
-  clearTimers(); phase = 'end'; $('game').classList.add('hide'); $('end').classList.remove('hide'); $('saved').classList.remove('hide'); refreshPanel(); $('savedSel').value = pid;
-  showSummary();
+  clearTimers(); stopClock(); phase = 'end'; show(['end', 'saved']); refreshPanel(); $('savedSel').value = pid; showSummary();
 }
 
-$('startBtn').onclick = start; $('againBtn').onclick = start;
-$('demoBtn').onclick = startDemo; $('exitBtn').onclick = () => exitDemo('Demo exited. Nothing was saved.');
+$('startBtn').onclick = start; $('demoBtn').onclick = startDemo; $('exitBtn').onclick = () => exitDemo('Demo exited. Nothing was saved.');
 refreshPanel(); $('verNote').textContent = 'Game version ' + CFG.version;
