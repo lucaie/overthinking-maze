@@ -1,11 +1,12 @@
 """Design check for task v3 (not the game yet): reward gap x deadline, clicks cost time.
 
 Task v3 (proposed):
-  3 paths x 5 stops. Path averages per stop: m+g, m, m-g (shuffled). Stop value = round(N(average, SD)).
+  3 paths x 8 stops. Path averages per stop: m+g, m, m-g (shuffled). Stop value = round(N(average, SD)).
   g = 1 (similar) or 4 (different), mixed within blocks. Clicking a stop takes TAU s (lock-out).
   Two timed blocks of BLOCK_S seconds each: play as many rounds as you can.
   Block B adds a per-round deadline on the whole decision (start -> choice) = DL_FRAC x the agent's
-  own median decision time. Decision time = T_BASE + clicks x (TAU + T_THINK); then T_POST outside it.
+  own median decision time. Decision time = base + clicks x (TAU + T_THINK); then T_POST outside it.
+  Base = T_BASE without a deadline, T_BASE_DL with one (people think faster under pressure).
 
 Agent (simplest Bayesian VOC):
   Prior per path average: N(m, SIG_MU^2), independent across paths (doesn't know the gap).
@@ -23,14 +24,15 @@ from scipy.stats import norm
 from task import RESULTS
 
 # ---------------- design (edit here) ----------------
-N_PATHS, STOPS = 3, 5
+N_PATHS, STOPS = 3, 8
 M, GAPS, SD = 2.0, {'similar': 1.0, 'different': 4.0}, 2.0
 TAU = 1.0          # s per reveal (lock-out)
 T_THINK = 0.5      # s of thinking per click, on top of the reveal
-T_BASE = 2.0       # s per decision without clicks (look at the board, pick)
+T_BASE = 5.0       # s per decision without clicks (look at the board, pick), no deadline
+T_BASE_DL = 2.0    # same under a deadline: thinking compresses under pressure
 T_POST = 5.0       # s after the decision (confidence rating, feedback): outside the deadline
 BLOCK_S = 360      # 6-minute blocks
-DL_FRAC, DL_MIN = 0.6, T_BASE
+DL_FRAC, DL_MIN = 0.75, T_BASE_DL
 BETA = 0.5
 SESSIONS = 300
 # prior SD of a path average = spread of the true averages across conditions
@@ -69,16 +71,17 @@ def voc(rev, vals):
 
 
 def play_round(rng, g, cost, budget=np.inf):
+    base = T_BASE if budget == np.inf else T_BASE_DL
     vals, means = make_round(rng, g)
     rev = np.zeros((N_PATHS, STOPS), bool); clicks = 0
-    while T_BASE + (clicks + 1) * (TAU + T_THINK) <= budget:
+    while base + (clicks + 1) * (TAU + T_THINK) <= budget:
         v = voc(rev, vals); k = int(np.argmax(v))
         if not v[k] > cost: break
         i = np.where(~rev[k])[0][0]; rev[k, i] = True; clicks += 1
     V = beliefs(rev, vals)[2]
     p = np.exp(BETA * (V - V.max())); p /= p.sum(); ch = rng.choice(N_PATHS, p=p)
     totals = vals.sum(1)
-    return dict(clicks=clicks, decision_s=T_BASE + clicks * (TAU + T_THINK), chose_best=ch == int(np.argmax(totals)),
+    return dict(clicks=clicks, decision_s=base + clicks * (TAU + T_THINK), chose_best=ch == int(np.argmax(totals)),
                 chose_best_mean=ch == int(np.argmax(means)), points=totals[ch],
                 regret=totals.max() - totals[ch])
 

@@ -3,31 +3,31 @@ Balanced cost per click = 3 points (maximises points per block). SIG_MU = 2.38
 PER ROUND
                                   clicks  dec_s  best  points  regret
 agent         deadline gap                                           
-Balanced      deadline different    0.00   2.00  0.32    9.57   20.46
-                       similar      0.00   2.00  0.33   10.08    5.77
-              none     different    1.63   4.44  0.77   25.33    4.61
-                       similar      1.77   4.65  0.52   12.57    3.30
-Overthinker   deadline different    1.00   3.50  0.58   19.68   10.30
-                       similar      1.00   3.50  0.44   11.59    4.30
-              none     different    2.83   6.25  0.96   29.35    0.66
-                       similar      4.30   8.45  0.69   14.43    1.47
-Under-thinker deadline different    0.00   2.00  0.33    9.78   20.15
-                       similar      0.00   2.00  0.34   10.11    5.66
-              none     different    0.00   2.00  0.34   10.07   19.99
-                       similar      0.00   2.00  0.34   10.11    5.79
+Balanced      deadline different    1.65   4.48  0.78   41.19    6.87
+                       similar      1.82   4.72  0.52   19.68    5.10
+              none     different    1.91   7.87  0.85   43.75    4.36
+                       similar      2.42   8.63  0.57   20.62    4.15
+Overthinker   deadline different    2.89   6.34  0.93   46.04    1.86
+                       similar      3.28   6.92  0.58   20.67    4.00
+              none     different    3.34  10.01  0.98   47.46    0.47
+                       similar      5.37  13.05  0.71   22.80    1.93
+Under-thinker deadline different    1.42   4.13  0.70   37.78   10.22
+                       similar      1.46   4.19  0.50   19.24    5.53
+              none     different    1.61   7.42  0.77   40.69    7.28
+                       similar      1.76   7.64  0.52   19.60    5.06
 
 PER 6-MIN BLOCK (mean over 300 sessions)
-                        rounds    pts
-agent         deadline               
-Balanced      deadline    51.0  501.1
-              none        37.2  705.7
-Overthinker   deadline    42.0  656.8
-              none        28.7  628.0
-Under-thinker deadline    51.0  507.3
-              none        51.0  514.6
+                        rounds     pts
+agent         deadline                
+Balanced      deadline    37.0  1124.8
+              none        26.7   860.4
+Overthinker   deadline    30.4  1014.4
+              none        21.3   747.1
+Under-thinker deadline    38.9  1107.4
+              none        28.2   850.3
 
 Median per-round decision deadline (s)
 agent
-Balanced         3.0
-Overthinker      3.9
-Under-thinker    2.0
+Balanced         6.00
+Overthinker      7.69
+Under-thinker    6.00
