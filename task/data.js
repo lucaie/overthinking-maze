@@ -25,6 +25,7 @@ function makeRow(o) {
     // design
     player: pid, session: sessionId, device_session: deviceSession, version: CFG.version, round: roundNo, block: T.block, shift: T.night ? 'night' : 'day',
     night: T.night, lantern_ms: T.night ? dlMs : '', natural_drill_ms: naturalMs, gap_cond: T.prob.gapCond, gap: T.prob.gap, sd: CFG.sd,
+    problem_id: T.prob.id, mine_copy: T.prob.copy || '', rotation: T.prob.rot ?? '', mirrored: T.prob.mir ?? '', letter_map: T.prob.letterMap ? JSON.stringify(T.prob.letterMap) : '',
     reveal_ms: CFG.revealMs, pick_window_ms: T.block === 'practice' ? CFG.pickPracticeMs : CFG.pickMs, comp_attempts: compAttempts
   };
   // tunnels
