@@ -41,7 +41,7 @@ const CFG = {
   pickWarnMs: 2000,        // the pick bar turns red for the last this-many ms
 
   // --- Session ---
-  practiceDay: 4,          // day-shift practice rounds (also measure natural drilling time)
+  practiceDay: 3,          // day-shift practice rounds (also set the practice-night lantern)
   practiceNight: 1,        // night-shift practice rounds
   shiftPlan: [false, true, false, true],   // shift order, night = true: day, night, day, night (DNDN)
   shiftMs: 150000,         // each shift lasts 2.5 minutes (as many rounds as you like)
