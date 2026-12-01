@@ -201,7 +201,7 @@ function setDark(f) {   // f = lantern oil left (1 full, 0 empty). Only the rock
   g.setAttribute('r', (boardHalf * (0.5 + 2.05 * Math.pow(f, .85))).toFixed(0));
   DARK_STEPS.forEach(([, lv], k) => {
     const st = svg.querySelector('#ls' + k); if (!st) return;
-    const op = !night ? 0 : k === 0 ? .08 : k === 1 ? .45 * used * a : a * lv;   // centre dims too as the oil runs out
+    const c = .45 * used, op = !night ? 0 : k === 0 ? .08 : a * (c + (1 - c) * lv);   // centre dims too; darkness only increases outwards (no rings)
     st.setAttribute('stop-opacity', op.toFixed(2));
   });
 }
