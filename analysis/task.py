@@ -1,8 +1,7 @@
 """The maze task as the model sees it. Shared by agents.py (simulation) and fit.py (fitting).
 
-Task settings (rewards, steps, prices) are read from the game's own task/config.js,
-so a change there reaches the model automatically. Model-only assumptions
-(walk accuracy, the nats values used in simulation) are set below.
+CFG = the game's current settings, read from task/config.js.
+The v1 model (search + memory, v2.8 task) keeps its own constants below.
 """
 import json, re
 from pathlib import Path
@@ -24,11 +23,13 @@ def load_config(path=ROOT / 'task' / 'config.js'):
     return json.loads(s)
 
 
-CFG = load_config()
-SMALL = np.array(CFG['small'])
-BIG = np.array(CFG['big'])
-STEPS = CFG['steps']
-COSTS = CFG['costs']
+CFG = load_config()   # current game settings (v3: reward gap x deadline, see v3_sim.py)
+
+# --- v1 model (agents.py, simulate.py, fit.py) uses the v2.8 task: fixed here so it keeps working ---
+SMALL = np.array([-8, -4, 4, 8])
+BIG = np.array([-48, -24, 24, 48])
+STEPS = 6
+COSTS = [2, 4]
 
 # --- Model assumptions (not game settings) ---
 # Representative nats values per band, used to generate simulated mazes.
