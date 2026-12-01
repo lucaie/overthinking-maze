@@ -11,7 +11,7 @@ Current version: **v3.1-mine** (`task/`). Play it at https://lucaie.github.io/ov
 2. **Drill:** three tunnels (A, B, C) of 8 spots, new shapes every round. Each tunnel has a hidden average per spot (**+2 + gap, +2, +2 − gap**, shuffled); each spot = that average + noise (SD 2): gold (+), plain rock (0) or hard rock (−, dynamite). Test-drilling a spot is free but takes **1 s** (board locked). Press **Done drilling** to stop.
    - **Day shift:** lights on, no limit.
    - **Night shift:** the lantern lasts **60% of the player's natural drilling time** (median of day practice). The cave darkens as it burns; at zero, drilling stops. Tunnels, spots and drilled values stay visible.
-3. **Pick:** **5 s** to choose A/B/C (both shifts). No pick = 0 gold.
+3. **Pick:** **7 s** to choose A/B/C in both shifts (**10 s in practice**, while people learn the controls). No pick = 0 gold.
 4. **Confidence:** 1 (guess) – 5 (certain).
 5. **Dig + feedback:** the crew digs the chosen tunnel (animation, after all timing), all spots are shown and the A/B/C buttons show each tunnel's total.
 
@@ -75,7 +75,7 @@ python analysis/simulate.py && python analysis/plots.py    # v1 model
 Findings of model v1 are in [`analysis/README.md`](analysis/README.md).
 
 ## Changelog
-- **v3.1-mine:** gold-mine theme and animations (pickaxe, dust, sparkles, digging cart, gold counter). Separate drilling and picking: **Done drilling**, night-shift **lantern** limits drilling only (cave darkens), then a **5 s pick window** in both shifts. Comprehension check. Random device code instead of student number. Personal bests during play; surprise leaderboard at the end.
+- **v3.1-mine:** gold-mine theme and animations (pickaxe, dust, sparkles, digging cart, gold counter). Separate drilling and picking: **Done drilling**, night-shift **lantern** limits drilling only (cave darkens), then a pick window in both shifts (7 s; 10 s in practice). Comprehension check. Random device code instead of student number. Personal bests during play; surprise leaderboard at the end.
 - **v3.0:** computational cost only (memory walk and click prices removed). Paths A/B/C × 8 stops with hidden averages; gap similar (1) vs different (4); SD 2. Free clicks with a 1 s reveal lock-out. Choose with A/B/C buttons; confidence 1–5; feedback shows all path totals (pilot: Bella stopped clicking because rewards "felt random"). Two 6-minute parts (no deadline / 60% decision deadline). Student number → anonymous code; rounds sent to a Google Sheet.
 - **Code reorganised (still v2.8, same gameplay and CSV):** game split into `task/` with all settings in `config.js`; `model/` → `analysis/`, with the Python reading the game's config and one shared VOC function.
 - **v2.8:** the centre start square becomes the **done** button once planning starts (after the first reveal, or 1 s after start, so a double-click can't skip a round). Side "done" button removed.
