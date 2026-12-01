@@ -58,12 +58,12 @@ function runSegment() {
 
 function showBreak(s) {
   clearTimers(); stopClock(); phase = 'break'; show(['brk']);
-  const mins = CFG.shiftMs % 60000 ? `${Math.round(CFG.shiftMs / 1000)} seconds` : `${CFG.shiftMs / 60000} minutes`, lamp = `${dlMs / 1000} seconds`;
+  const mins = CFG.shiftMs % 30000 ? `${Math.round(CFG.shiftMs / 1000)} seconds` : `${CFG.shiftMs / 60000} minutes`, lamp = `${dlMs / 1000} seconds`;
   const day = 'The mine\'s <b>electric lights are on</b>. Drill as many spots as you like, then press <b>DONE</b>.';
   const night = `The <b>power is out</b>. Your lantern has oil for about <b>${lamp}</b> of drilling per round. As it burns down the mine gets darker, and when it runs out you can't drill anymore.`;
   const pick = ` Then you have <b>${(s.kind === 'break' && s.id === 'shift' ? CFG.pickMs : CFG.pickPracticeMs) / 1000} seconds</b> to pick a tunnel.`;
   const T_ = { practiceDay: ['PRACTICE · DAY', `${CFG.practiceDay} practice rounds. ${day}${pick}`, 'bulb'],
-    practiceNight: ['PRACTICE · NIGHT', `${CFG.practiceNight} practice rounds. ${night}${pick}`, 'lantern'],
+    practiceNight: ['PRACTICE · NIGHT', `${CFG.practiceNight} practice round${CFG.practiceNight === 1 ? '' : 's'}. ${night}${pick}`, 'lantern'],
     shift: [`SHIFT ${s.part} OF ${nShifts} · ${s.night ? 'NIGHT' : 'DAY'}`, `You have <b>${mins}</b>. Mine as many rounds as you like and collect as much gold as you can. ${s.night ? night : day}${pick}`, s.night ? 'lantern' : 'bulb'] }[s.id];
   $('brkIcon').innerHTML = ART.icon(T_[2], 5); $('brkTitle').textContent = T_[0]; $('brkText').innerHTML = T_[1];
   $('brk').classList.toggle('night', !!(s.night || s.id === 'practiceNight'));
