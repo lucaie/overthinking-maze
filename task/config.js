@@ -6,7 +6,7 @@
 // After a change, bump `version` so the CSV shows which rules a round was played under.
 // ============================================================
 const CFG = {
-  version: 'v3.3-mine',
+  version: 'v4-mine',
 
   // --- Data: rounds + leaderboard go here (Google Apps Script web-app URL). Empty = local only.
   submitUrl: 'https://script.google.com/macros/s/AKfycbz_SbOh7OxDwT05wAmCnKTqZDFfKETDCZwrtf9Drnm-4Qz6xS5nz8f22L0Nv7Y1KDhF/exec',
@@ -26,9 +26,13 @@ const CFG = {
   revealMs: 1000,          // each test drill takes this long; the board is locked meanwhile
 
   // --- Night shift lantern (limits drilling only) ---
-  dlFrac: 0.6,             // lantern = dlFrac x median untimed practice drilling time
-  dlMin: 3000,
-  dlMax: 20000,
+  // Practice night rounds: dlFrac x median day-practice drilling time.
+  // Night shifts: dlFrac x median drilling time of the PREVIOUS day shift (tracks learning);
+  // if that shift had fewer than dlMinRounds rounds, all day-shift rounds so far are used.
+  dlFrac: 0.6,
+  dlMinRounds: 5,
+  dlMin: 2000,             // safety range only (wide, so it rarely applies)
+  dlMax: 30000,
   dlDefault: 8000,         // used if calibration has no data (and in the demo)
 
   // --- Picking (same in both shifts) ---
@@ -39,7 +43,8 @@ const CFG = {
   // --- Session ---
   practiceDay: 4,          // day-shift practice rounds (also measure natural drilling time)
   practiceNight: 2,        // night-shift practice rounds
-  shiftMs: 300000,         // each shift lasts 5 minutes (as many rounds as you like)
+  shiftPlan: [false, true, false, true],   // shift order, night = true: day, night, day, night (DNDN)
+  shiftMs: 180000,         // each shift lasts 3 minutes (as many rounds as you like)
   shiftWarnMs: [60000, 30000],   // shift-clock warnings (pop-up; clock gold then blinking red)
   bankSize: 40,            // fixed mines shared by all players (matched across shifts by problem_id)
   bankSeed: 2026,

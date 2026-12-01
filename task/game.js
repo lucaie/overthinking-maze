@@ -1,10 +1,11 @@
 // ============================================================
 // GAME: session plan, round flow, drawing, animations and input.
-// Session: intro + check -> practice (day, then night) -> shift 1 -> shift 2 (day/night, random order) -> end.
+// Session: intro + check -> practice (day, then night) -> 4 shifts, day/night/day/night (CFG.shiftPlan) -> end.
+// Night-shift lantern = CFG.dlFrac x median drilling time of the previous day shift (calibrateShift).
 // Round phases: ready -> drill -> pick -> conf -> dig -> feedback
 //   drill: test-drill spots (1 s each). DONE button in the panel (or Space) to stop. Night: also ends when the lantern dies.
 //   The board is for drilling only; DONE and the pick happen in the panel (no accidental clicks).
-//   pick:  CFG.pickMs to choose a tunnel (same in both shifts); no pick = 0 gold.
+//   pick:  CFG.pickMs to choose a tunnel (same in all shifts); no pick = 0 gold.
 // Loaded last (after config.js, maze.js, data.js).
 // ============================================================
 const S = 40, MARGIN = 44, svg = $('svg'), msg = $('msg');
@@ -16,6 +17,9 @@ const COL = { gold: '#ffc83d' };
 let pid = '', sessionId = '', deviceSession = '', demo = false, plan = [], seg = 0, segRound = 0, roundNo = 0, compAttempts = 0;
 let dlMs = CFG.dlDefault, naturalMs = '', T = null, total = 0, log = [], phase = 'intro', timers = [], raf = null, gapQueue = [];
 let shiftEnd = null, clock = null, shownGold = 0, bestRound = null, myName = '', mineOrder = [], mineXf = {}, warned = [];
+let freshMine = 0, mineSeen = {}, dayMines = [], replay = [];          // matched mines: night shift replays the previous day shift's mines
+let lanternBasis = '', lanternBasisN = '', lanternBasisMs = '';      // what the current lantern was computed from (logged)
+const nShifts = CFG.shiftPlan.length;
 
 const pickMs = () => T && T.block === 'practice' ? CFG.pickPracticeMs : CFG.pickMs;   // pick window for this round
 const nextGap = () => { if (!gapQueue.length) gapQueue = shuffle(Object.keys(CFG.gaps)); return gapQueue.pop(); };  // balanced in pairs
@@ -26,25 +30,28 @@ function show(ids) { ['intro', 'brk', 'game', 'end'].forEach(s => $(s).classList
 
 // ---------- Session plan ----------
 function buildPlan() {
-  // fixed mines: one shuffled order per player (pairs of similar/different, so gaps stay balanced), used in both shifts;
-  // each mine gets two different rotations/mirrorings and its own letter shuffle per shift
+  // fixed mines: one shuffled order per player (pairs of similar/different, so gaps stay balanced).
+  // Day shifts take fresh mines in that order; each night shift first replays the previous day shift's mines
+  // (same order), then takes fresh ones. Each mine has two looks (rotation/mirroring + letter shuffle): copy 1 and 2.
   const pairs = shuffle(Array.from({ length: CFG.bankSize / 2 }, (_, k) => shuffle([2 * k, 2 * k + 1])));
   mineOrder = pairs.flat(); mineXf = {};
   MINE_BANK.forEach(m => { const xf = shuffle(Array.from({ length: 8 }, (_, k) => [k % 4, k >= 4])).slice(0, 2); mineXf[m.id] = [1, 2].map((_, c) => ({ rot: xf[c][0], mir: xf[c][1], order: shuffle([0, 1, 2]) })); });
-  const order = shuffle([false, true]);
+  freshMine = 0; mineSeen = {}; dayMines = []; replay = [];
   return [
     { kind: 'break', id: 'practiceDay' }, { kind: 'practice', nights: Array(CFG.practiceDay).fill(false) },
     { kind: 'break', id: 'practiceNight' }, { kind: 'practice', nights: Array(CFG.practiceNight).fill(true) },
-    { kind: 'break', id: 'shift', part: 1, night: order[0] }, { kind: 'shift', part: 1, night: order[0] },
-    { kind: 'break', id: 'shift', part: 2, night: order[1] }, { kind: 'shift', part: 2, night: order[1] },
+    ...CFG.shiftPlan.flatMap((night, i) => [{ kind: 'break', id: 'shift', part: i + 1, night }, { kind: 'shift', part: i + 1, night }]),
     { kind: 'end' }];
 }
 
 function runSegment() {
   const s = plan[seg]; segRound = 0; gapQueue = []; bestRound = null;
   if (s.kind === 'practice') { show(['game']); newRound(); }
-  else if (s.kind === 'break') showBreak(s);
-  else if (s.kind === 'shift') { shiftEnd = now() + CFG.shiftMs; startClock(); show(['game']); newRound(); }
+  else if (s.kind === 'break') { if (s.id === 'shift' && s.night && !demo) calibrateShift(s.part); showBreak(s); }
+  else if (s.kind === 'shift') {
+    if (s.night) replay = dayMines.slice(); else dayMines = [];
+    shiftEnd = now() + CFG.shiftMs; startClock(); show(['game']); newRound();
+  }
   else end();
 }
 
@@ -56,7 +63,7 @@ function showBreak(s) {
   const pick = ` Then you have <b>${(s.kind === 'break' && s.id === 'shift' ? CFG.pickMs : CFG.pickPracticeMs) / 1000} seconds</b> to pick a tunnel.`;
   const T_ = { practiceDay: ['PRACTICE · DAY', `${CFG.practiceDay} practice rounds. ${day}${pick}`, 'bulb'],
     practiceNight: ['PRACTICE · NIGHT', `${CFG.practiceNight} practice rounds. ${night}${pick}`, 'lantern'],
-    shift: [`SHIFT ${s.part} OF 2 · ${s.night ? 'NIGHT' : 'DAY'}`, `You have <b>${mins}</b>. Mine as many rounds as you like and collect as much gold as you can. ${s.night ? night : day}${pick}`, s.night ? 'lantern' : 'bulb'] }[s.id];
+    shift: [`SHIFT ${s.part} OF ${nShifts} · ${s.night ? 'NIGHT' : 'DAY'}`, `You have <b>${mins}</b>. Mine as many rounds as you like and collect as much gold as you can. ${s.night ? night : day}${pick}`, s.night ? 'lantern' : 'bulb'] }[s.id];
   $('brkIcon').innerHTML = ART.icon(T_[2], 5); $('brkTitle').textContent = T_[0]; $('brkText').innerHTML = T_[1];
   $('brk').classList.toggle('night', !!(s.night || s.id === 'practiceNight'));
 }
@@ -64,7 +71,17 @@ function showBreak(s) {
 function calibrate() {  // natural drilling time = median of day-practice drilling times
   const d = log.filter(r => r.block === 'practice' && !r.night).map(r => r.drill_ms).sort((a, b) => a - b);
   if (!d.length) return; const m = d.length % 2 ? d[(d.length - 1) / 2] : (d[d.length / 2 - 1] + d[d.length / 2]) / 2; naturalMs = Math.round(m);
+  setLantern(m, 'practice', d.length);
+}
+const median = a => { a = a.slice().sort((x, y) => x - y); const k = a.length; return k % 2 ? a[(k - 1) / 2] : (a[k / 2 - 1] + a[k / 2]) / 2; };
+function setLantern(m, basis, n) {
   dlMs = Math.round(Math.min(CFG.dlMax, Math.max(CFG.dlMin, CFG.dlFrac * m)) / 500) * 500;
+  lanternBasis = basis; lanternBasisN = n; lanternBasisMs = Math.round(m);
+}
+function calibrateShift(part) {   // before a night shift: median drilling of the previous day shift (or all day shifts so far)
+  let rows = log.filter(r => r.block === 'shift' + (part - 1) && !r.night), basis = 'prev_day_shift';
+  if (rows.length < CFG.dlMinRounds) { rows = log.filter(r => r.block !== 'practice' && !r.night); basis = 'all_day_shifts'; }
+  if (rows.length) setLantern(median(rows.map(r => r.drill_ms)), basis, rows.length);   // else keep the practice lantern
 }
 
 function startClock() {
@@ -86,9 +103,12 @@ function newRound() {
   clearTimers();
   const s = plan[seg], night = s.kind === 'practice' ? s.nights[segRound] : s.night;
   let prob;
-  if (s.kind === 'shift') {   // bank mine, copy 1 or 2 (shift part); wraps with a fresh look if someone plays > bankSize rounds
-    const m = MINE_BANK[mineOrder[segRound % CFG.bankSize]], x = segRound < CFG.bankSize ? mineXf[m.id][s.part - 1] : { rot: Math.floor(Math.random() * 4), mir: Math.random() < .5, order: shuffle([0, 1, 2]) };
-    prob = copyOf(m, x.rot, x.mir, x.order); prob.copy = segRound < CFG.bankSize ? s.part : s.part + 2;
+  if (s.kind === 'shift') {   // bank mine: night replays the previous day shift's mines first; wraps with fresh looks after bankSize
+    const mi = s.night && replay.length ? replay.shift() : mineOrder[freshMine++ % CFG.bankSize];
+    if (!s.night) dayMines.push(mi);
+    const m = MINE_BANK[mi], c = mineSeen[m.id] || 0; mineSeen[m.id] = c + 1;
+    const x = c < 2 ? mineXf[m.id][c] : { rot: Math.floor(Math.random() * 4), mir: Math.random() < .5, order: shuffle([0, 1, 2]) };
+    prob = copyOf(m, x.rot, x.mir, x.order); prob.copy = c + 1;
   } else prob = makeProblem(nextGap(), s.kind === 'practice' ? 'practice' : 'demo');
   const paths = {};
   PATHS.forEach(n => { const q = prob.paths[n]; paths[n] = { ...q, shown: q.cells.map(() => false) }; });
@@ -319,7 +339,7 @@ function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove(
 function status() {
   const s = plan[seg];
   const ic = T.night ? ART.icon('lantern', 2) : ART.icon('bulb', 2);
-  $('sShift').innerHTML = ic + '<span>' + (demo ? 'DEMO' : s.kind === 'practice' ? (T.night ? 'PRACTICE<br>NIGHT' : 'PRACTICE<br>DAY') : (s.night ? `NIGHT SHIFT<br>${s.part} OF 2` : `DAY SHIFT<br>${s.part} OF 2`)) + '</span>';
+  $('sShift').innerHTML = ic + '<span>' + (demo ? 'DEMO' : s.kind === 'practice' ? (T.night ? 'PRACTICE<br>NIGHT' : 'PRACTICE<br>DAY') : (s.night ? `NIGHT SHIFT<br>${s.part} OF ${nShifts}` : `DAY SHIFT<br>${s.part} OF ${nShifts}`)) + '</span>';
   $('sRound').textContent = segRound + 1; $('sGold').textContent = shownGold = total;
 }
 function setChoices(on) { PATHS.forEach(n => { const b = $('ch' + n); b.disabled = !on; b.textContent = n; b.className = ''; }); $('choices').classList.toggle('live', on); }
@@ -363,7 +383,7 @@ function start() {
   compAttempts++;
   if (q1.value !== 'sum' || q2.value !== 'time') { $('introNote').textContent = 'Not quite. Read the rules above again and try once more.'; return; }
   const d = deviceInfo(); d.sessions++; saveDevice(d);
-  demo = false; pid = d.code; deviceSession = d.sessions; sessionId = new Date().toISOString(); dlMs = CFG.dlDefault; naturalMs = ''; total = 0; log = []; roundNo = 0; shiftEnd = null;
+  demo = false; pid = d.code; deviceSession = d.sessions; sessionId = new Date().toISOString(); dlMs = CFG.dlDefault; naturalMs = ''; lanternBasis = 'default'; lanternBasisN = ''; lanternBasisMs = ''; total = 0; log = []; roundNo = 0; shiftEnd = null;
   $('introNote').textContent = ''; $('exitBtn').classList.add('hide'); plan = buildPlan(); seg = 0; runSegment();
 }
 function startDemo() {

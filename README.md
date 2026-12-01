@@ -4,14 +4,14 @@ A small browser task for studying **overthinking as deliberation beyond the valu
 
 The design is Mouselab-MDP style (Callaway, Lieder, Krueger & Griffiths, 2017), themed as an arcade-style gold mine (original pixel art drawn in code, `task/art.js`). It focuses on **computational cost** (following Prof. Lai's feedback): how much do people look before choosing, depending on how different the options are, and does a time limit on looking help those who look too much? Policy complexity and the memory walk (v2.x) are left for future work. Full design: the project design notes (v3 design).
 
-Current version: **v3.3-mine** (`task/`). Play it at https://lucaie.github.io/overthinking-maze/
+Current version: **v4-mine** (`task/`). Play it at https://lucaie.github.io/overthinking-maze/
 
 ## One round
 1. **Start:** click your camp.
 2. **Drill:** three tunnels (A, B, C) of 8 spots, new shapes every round. Each tunnel has a hidden average per spot (**+2 + gap, +2, +2 − gap**, shuffled); each spot = that average + noise (SD 2): gold (+), plain rock (0) or hard rock (−, dynamite). Test-drilling a spot is free but takes **1 s** (board locked). Press **Done drilling** to stop.
    - **Day shift:** lights on, no limit.
-   - **Night shift:** the lantern lasts **60% of the player's natural drilling time** (median of day practice). The cave darkens as it burns; at zero, drilling stops. Tunnels, spots and drilled values stay visible.
-3. **Pick:** **7 s** to choose A/B/C in both shifts (**10 s in practice**, while people learn the controls). No pick = 0 gold.
+   - **Night shift:** the lantern lasts **60% of the player's median drilling time in the previous day shift** (all day shifts so far if that shift had < 5 rounds; practice night rounds use day practice). Range 2–30 s. The cave darkens as it burns; at zero, drilling stops. Tunnels, spots and drilled values stay visible.
+3. **Pick:** **7 s** to choose A/B/C in all shifts (**10 s in practice**, while people learn the controls). No pick = 0 gold.
 4. **Confidence:** 1 (guess) – 5 (certain).
 5. **Dig + feedback:** the crew digs the chosen tunnel (animation, after all timing), all spots are shown and the A/B/C buttons show each tunnel's total.
 
@@ -20,10 +20,10 @@ Current version: **v3.3-mine** (`task/`). Play it at https://lucaie.github.io/ov
 ## Session
 - Intro + **2-question comprehension check** (attempts logged).
 - **Practice:** 4 day rounds (calibrate the lantern), then 2 night rounds.
-- **Two 5-minute shifts** (day / night, random order), as many rounds as you like. A big shift clock warns at 1 minute and 30 seconds left.
-- **Matched mines:** shifts use a fixed bank of **40 mines (M01–M40, same for every player, 20 similar + 20 different)**, in one shuffled order per player used in both shifts. Each shift shows a mine rotated/mirrored differently and with the A/B/C letters reshuffled, so the two copies look different but match by `problem_id`. Practice mines are random.
+- **Four 3-minute shifts: day, night, day, night (DNDN)**, as many rounds as you like. Each night lantern is recalibrated from the day shift just before it, so it follows learning. Analysis: N1 vs the mean of D1 and D2; N2 vs D2 adjusted for the D1→D2 trend. A big shift clock warns at 1 minute and 30 seconds left. (v3.x: two 5-minute shifts in random order, lantern from practice.)
+- **Matched mines:** shifts use a fixed bank of **40 mines (M01–M40, same for every player, 20 similar + 20 different)**, in one shuffled order per player. Day shifts take fresh mines; each night shift first replays the previous day shift's mines in the same order, then takes fresh ones. The two copies are rotated/mirrored differently with the A/B/C letters reshuffled, so they look different but match by `problem_id` (`mine_copy` = 1st / 2nd time seen). Practice mines are random.
 - **End:** total gold, **surprise leaderboard** (top 10, first *finished* game per device only; optional miner name), summary, the player's code. No leaderboard is mentioned before the end, to avoid competitive pressure during play.
-- About 12 minutes. Hidden links for testing: **`?demo`** shows a demo button (3 rounds, nothing saved); **`?endtest`** previews the end screen with the real leaderboard (saves nothing).
+- About 15 minutes. Hidden links for testing: **`?demo`** shows a demo button (3 rounds, nothing saved); **`?endtest`** previews the end screen with the real leaderboard (saves nothing).
 
 ## Data
 - **ID:** a random code made once per browser (e.g. `K7Q2-M9XA`); no personal data. `device_session` = 1 for the first game on that device.
@@ -31,7 +31,7 @@ Current version: **v3.3-mine** (`task/`). Play it at https://lucaie.github.io/ov
 - Each round is **sent automatically to a Google Sheet** (`submitUrl` in `config.js`; setup in [`sheet/SETUP.md`](sheet/SETUP.md)) and saved in the browser as a backup.
 
 One CSV row per round. Key columns:
-- **Design:** `player`, `session`, `device_session`, `version`, `round`, `block` (practice / shift1 / shift2), `shift` (day/night), `night`, `lantern_ms`, `natural_drill_ms`, `gap_cond`, `gap`, `sd`, `problem_id`, `mine_copy` (1 = shift 1, 2 = shift 2), `rotation`, `mirrored`, `letter_map` (displayed letter → bank tunnel 0–2), `reveal_ms`, `pick_window_ms`, `comp_attempts`
+- **Design:** `player`, `session`, `device_session`, `version`, `round`, `block` (practice / shift1–shift4), `shift_index` (0 = practice), `shift` (day/night), `night`, `lantern_ms`, `natural_drill_ms` (day practice), `lantern_basis` (practice / prev_day_shift / all_day_shifts), `lantern_basis_n`, `lantern_basis_median_ms`, `gap_cond`, `gap`, `sd`, `problem_id`, `mine_copy` (1 = first time seen, 2 = second), `rotation`, `mirrored`, `letter_map` (displayed letter → bank tunnel 0–2), `reveal_ms`, `pick_window_ms`, `comp_attempts`
 - **Tunnels:** `mean_*`, `reward_*` (totals), `len_*`, `drilled_*`, `best_path`, `best_mean_path`, `node_values`, `path_cells`
 - **Drilling:** `n_clicks`, `clicks` (node, value, time), `leader_after_each_click`, `time_first_click_ms`, `inter_click_ms`, `start_wait_ms`, `drill_ms`, `drill_ended_by` (done / lantern), `lantern_out`
 - **Choice:** `pick_ms`, `pick_timed_out`, `decision_ms` (drill + pick), `chosen_path`, `chosen_mean`, `chose_best`, `chose_best_mean`, `leader_at_choice`, `chose_leader`, `confidence`, `confidence_ms`
