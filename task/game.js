@@ -110,7 +110,7 @@ function endDrill(by) {
   if (T.night) setDark(by === 'lantern' ? 0 : Math.max(0.15, darkF));
   phase = 'pick'; render(); setChoices(true);
   const pm = pickMs();
-  msg.innerHTML = (by === 'lantern' ? '<b>Your lantern ran out.</b> ' : '') + `Pick a tunnel: <b>A</b>, <b>B</b> or <b>C</b> within <b>${pm / 1000}s</b>.`;
+  msg.innerHTML = (by === 'lantern' ? '<b>Your lantern ran out.</b> ' : '') + `Pick a tunnel (click it, or <b>A</b> / <b>B</b> / <b>C</b>) within <b>${pm / 1000}s</b>.`;
   $('pickbar').classList.add('on'); const end = T.tDrillEnd + pm;
   const tick = () => { const left = Math.max(0, end - now()); $('pbar').style.width = (left / pm * 100) + '%'; $('pickbar').classList.toggle('warn', left <= CFG.pickWarnMs); if (phase === 'pick' && left > 0) raf = requestAnimationFrame(tick); }; tick();
   later(() => { if (phase === 'pick') { T.pickTimedOut = true; finish(); } }, pm);
@@ -238,7 +238,7 @@ function render(hover) {
   PATHS.forEach(n => {
     const p = T.paths[n], chosen = T.chosen === n, hi = hover === n || ((phase === 'conf' || digging) && chosen);
     const col = fb && chosen ? (n === T.best ? '#3fdc5a' : '#ff4d4d') : hi ? '#ffc83d' : dark ? '#6b4426' : '#a8693a';
-    p.cells.forEach(c => { const [x0, y0] = cellXY(c); floor += `<rect x="${x0}" y="${y0}" width="${S}" height="${S}" fill="url(#floor)"/>`; edges += edgeRects(c, k => k === '0,0' || sets[n].has(k), col, hi || (fb && chosen) ? 4 : 3); });
+    p.cells.forEach(c => { const [x0, y0] = cellXY(c); floor += `<rect data-p="${n}" x="${x0}" y="${y0}" width="${S}" height="${S}" fill="url(#floor)" style="cursor:${phase === 'pick' ? 'pointer' : 'default'}"/>`; edges += edgeRects(c, k => k === '0,0' || sets[n].has(k), col, hi || (fb && chosen) ? 4 : 3); });
   });
   edges += edgeRects([0, 0], any, '#a8693a');
   h += `<g shape-rendering="crispEdges">${floor}${edges}</g>`;
@@ -249,12 +249,12 @@ function render(hover) {
       const shown = p.shown[i] || fb || (mineDig && i <= T.dug);
       const state = drilling ? 'drilling' : shown ? 'shown' : 'hidden';
       const op = dark && !p.shown[i] ? .5 : fb && T.chosen && n !== T.chosen && !p.shown[i] ? .8 : 1;
-      h += `<g data-p="${n}" data-i="${i}" opacity="${op}" style="cursor:${phase === 'drill' && !shown && !T.revealing ? 'pointer' : 'default'}" class="${(p.shown[i] && phase === 'drill' && !RM) || (mineDig && i === T.dug) ? 'flip' : ''}">${spotSVG(x, y, p.vals[i], state)}</g>`;
+      h += `<g data-p="${n}" data-i="${i}" opacity="${op}" style="cursor:${(phase === 'drill' && !shown && !T.revealing) || phase === 'pick' ? 'pointer' : 'default'}" class="${(p.shown[i] && phase === 'drill' && !RM) || (mineDig && i === T.dug) ? 'flip' : ''}">${spotSVG(x, y, p.vals[i], state)}</g>`;
     });
     // tunnel letter in a pixel tag just past the last spot
     const a = p.cells[p.cells.length - 1], b = p.cells[p.cells.length - 2] || [0, 0], dx = a[0] - b[0], dy = a[1] - b[1], [ax, ay] = px(a), lx = ax + dx * 34, ly = ay + dy * 34;
     const best = fb && n === T.best;
-    h += `<g shape-rendering="crispEdges"><rect x="${lx - 13}" y="${ly - 13}" width="26" height="26" fill="${best ? '#3fdc5a' : '#1a0f08'}"/><rect x="${lx - 10}" y="${ly - 10}" width="20" height="20" fill="none" stroke="${best ? '#1a0f08' : '#ffc83d'}" stroke-width="2"/></g>`
+    h += `<g data-p="${n}" shape-rendering="crispEdges" style="cursor:${phase === 'pick' ? 'pointer' : 'default'}"><rect x="${lx - 13}" y="${ly - 13}" width="26" height="26" fill="${best ? '#3fdc5a' : '#1a0f08'}"/><rect x="${lx - 10}" y="${ly - 10}" width="20" height="20" fill="none" stroke="${best ? '#1a0f08' : '#ffc83d'}" stroke-width="2"/></g>`
       + `<text x="${lx}" y="${ly + 6}" text-anchor="middle" class="lab${best ? ' dark' : ''}">${n}</text>`;
   });
   // camp: tent; START (gold, blinking) before drilling, DONE (green, blinking) once you may stop
@@ -312,9 +312,16 @@ svg.addEventListener('click', e => {
     if (phase === 'drill' && T.doneReady && !T.revealing) return endDrill('done');
     return;
   }
-  const g = e.target.closest('g[data-p]'); if (!g || phase !== 'drill' || T.revealing) return;
+  if (phase === 'pick') { const t = e.target.closest('[data-p]'); if (t) choose(t.dataset.p); return; }
+  const g = e.target.closest('g[data-i]'); if (!g || phase !== 'drill' || T.revealing) return;   // only spots can be drilled
   const n = g.dataset.p, i = +g.dataset.i; if (!T.paths[n].shown[i]) drill(n, i);
 });
+let hoverP = null;
+svg.addEventListener('mousemove', e => {
+  if (phase !== 'pick') return; const t = e.target.closest('[data-p]'), n = t ? t.dataset.p : null;
+  if (n !== hoverP) { hoverP = n; render(n); }
+});
+svg.addEventListener('mouseleave', () => { if (phase === 'pick' && hoverP) { hoverP = null; render(); } });
 PATHS.forEach(n => {
   const b = $('ch' + n); b.onclick = () => choose(n);
   b.onmouseenter = () => { if (phase === 'pick') render(n); }; b.onmouseleave = () => { if (phase === 'pick') render(); };
