@@ -140,7 +140,7 @@ function finish() {
     const fmt = v => (v > 0 ? '+' : '') + v;
     const win = T.chosen === best;
     $('result').className = 'result ' + (win ? 'ok' : 'bad');
-    $('result').textContent = T.pickTimedOut ? 'TOO SLOW! 0 GOLD' : win ? '✓ RICHEST TUNNEL!' : '✗ NOT THE RICHEST';
+    $('result').textContent = T.pickTimedOut ? 'TOO SLOW! 0 GOLD' : win ? 'RICHEST TUNNEL!' : 'NOT THE RICHEST';
     msg.innerHTML = T.pickTimedOut ? `Your crew went home. The richest tunnel was <b>${best} (${fmt(totals[best])})</b>.`
       : `Tunnel <b>${T.chosen}</b>: <b>${fmt(points)} gold</b>.` + (win ? '' : ` The richest was <b>${best} (${fmt(totals[best])})</b>.`);
     if (newBest) toast('★ NEW BEST ROUND ★');
@@ -179,7 +179,7 @@ const leader = () => {  // tunnel with the highest average of the spots drilled 
 };
 
 // Static layers, built once per round: dirt, darkness, tunnels+spots (#tun), effects (#fx).
-const DARK_STEPS = [[0, 0], [.42, 0], [.42, 1 / 3], [.6, 1 / 3], [.6, 2 / 3], [.78, 2 / 3], [.78, 1], [1, 1]];   // stepped = pixel look
+const DARK_STEPS = [[0, 0], [.3, 0], [.45, .12], [.58, .35], [.7, .62], [.82, .85], [.92, .97], [1, 1]];   // smooth fall-off from the lantern
 let boardHalf = 300;   // half the visible board, in svg units (set per round)
 function buildBoard() {
   const W = (2 * CFG.R + 1) * S, M = MARGIN, c = px([0, 0]);
