@@ -179,7 +179,8 @@ const leader = () => {  // tunnel with the highest average of the spots drilled 
 };
 
 // Static layers, built once per round: dirt, darkness, tunnels+spots (#tun), effects (#fx).
-const DARK_STEPS = [[0, 0], [.3, 0], [.45, .12], [.58, .35], [.7, .62], [.82, .85], [.92, .97], [1, 1]];   // smooth fall-off from the lantern
+// smooth fall-off from the lantern: 24 stops on a smoothstep curve (first stop = warm glow)
+const DARK_STEPS = Array.from({ length: 24 }, (_, i) => { const t = i / 23, u = Math.min(1, Math.max(0, (t - .18) / .82)); return [+t.toFixed(3), u * u * (3 - 2 * u)]; });
 let boardHalf = 300;   // half the visible board, in svg units (set per round)
 function buildBoard() {
   const W = (2 * CFG.R + 1) * S, M = MARGIN, c = px([0, 0]);
