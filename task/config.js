@@ -32,7 +32,8 @@ const CFG = {
   dlDefault: 8000,         // used if calibration has no data (and in the demo)
 
   // --- Picking (same in both shifts) ---
-  pickMs: 5000,            // time to pick a tunnel after drilling; no pick = 0 gold
+  pickMs: 7000,            // time to pick a tunnel after drilling (shifts); no pick = 0 gold
+  pickPracticeMs: 10000,   // more time in practice, while people learn the controls
   pickWarnMs: 2000,        // the pick bar turns red for the last this-many ms
 
   // --- Session ---

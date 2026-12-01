@@ -16,6 +16,7 @@ let pid = '', sessionId = '', deviceSession = '', demo = false, plan = [], seg =
 let dlMs = CFG.dlDefault, naturalMs = '', T = null, total = 0, log = [], phase = 'intro', timers = [], raf = null, gapQueue = [];
 let shiftEnd = null, clock = null, shownGold = 0, bestRound = null, myName = '';
 
+const pickMs = () => T && T.block === 'practice' ? CFG.pickPracticeMs : CFG.pickMs;   // pick window for this round
 const nextGap = () => { if (!gapQueue.length) gapQueue = shuffle(Object.keys(CFG.gaps)); return gapQueue.pop(); };  // balanced in pairs
 const now = () => performance.now();
 const later = (f, ms) => timers.push(setTimeout(f, ms));
@@ -44,9 +45,9 @@ function runSegment() {
 function showBreak(s) {
   clearTimers(); stopClock(); phase = 'break'; show(['brk']);
   const mins = CFG.shiftMs % 60000 ? `${Math.round(CFG.shiftMs / 1000)} seconds` : `${CFG.shiftMs / 60000} minutes`, lamp = `${dlMs / 1000} seconds`;
-  const day = 'The mine\'s <b>electric lights are on</b>. Drill as many spots as you like, then press <b>Done drilling</b>.';
+  const day = 'The mine\'s <b>electric lights are on</b>. Drill as many spots as you like, then click your camp (<b>done</b>).';
   const night = `The <b>power is out</b>. Your lantern has oil for about <b>${lamp}</b> of drilling per round. As it burns down the mine gets darker, and when it runs out you can't drill anymore.`;
-  const pick = ` Then you have <b>${CFG.pickMs / 1000} seconds</b> to pick a tunnel.`;
+  const pick = ` Then you have <b>${(s.kind === 'break' && s.id === 'shift' ? CFG.pickMs : CFG.pickPracticeMs) / 1000} seconds</b> to pick a tunnel.`;
   const T_ = { practiceDay: ['Practice: day shift', `${CFG.practiceDay} practice rounds. ${day}${pick}`, '☀︎'],
     practiceNight: ['Practice: night shift', `${CFG.practiceNight} practice rounds. ${night}${pick}`, '🏮'],
     shift: [`Shift ${s.part} of 2: ${s.night ? 'night' : 'day'} shift`, `You have <b>${mins}</b>. Mine as many rounds as you like and collect as much gold as you can. ${s.night ? night : day}${pick}`, s.night ? '🏮' : '💡'] }[s.id];
@@ -108,10 +109,11 @@ function endDrill(by) {
   $('timer').classList.remove('on'); $('fx').innerHTML = '';
   if (T.night) setDark(by === 'lantern' ? 0 : Math.max(0.15, darkF));
   phase = 'pick'; render(); setChoices(true);
-  msg.innerHTML = (by === 'lantern' ? '<b>Your lantern ran out.</b> ' : '') + `Pick a tunnel: <b>A</b>, <b>B</b> or <b>C</b> (${CFG.pickMs / 1000} s).`;
-  $('pickbar').classList.add('on'); const end = T.tDrillEnd + CFG.pickMs;
-  const tick = () => { const left = Math.max(0, end - now()); $('pbar').style.width = (left / CFG.pickMs * 100) + '%'; $('pickbar').classList.toggle('warn', left <= CFG.pickWarnMs); if (phase === 'pick' && left > 0) raf = requestAnimationFrame(tick); }; tick();
-  later(() => { if (phase === 'pick') { T.pickTimedOut = true; finish(); } }, CFG.pickMs);
+  const pm = pickMs();
+  msg.innerHTML = (by === 'lantern' ? '<b>Your lantern ran out.</b> ' : '') + `Pick a tunnel: <b>A</b>, <b>B</b> or <b>C</b> (${pm / 1000} s).`;
+  $('pickbar').classList.add('on'); const end = T.tDrillEnd + pm;
+  const tick = () => { const left = Math.max(0, end - now()); $('pbar').style.width = (left / pm * 100) + '%'; $('pickbar').classList.toggle('warn', left <= CFG.pickWarnMs); if (phase === 'pick' && left > 0) raf = requestAnimationFrame(tick); }; tick();
+  later(() => { if (phase === 'pick') { T.pickTimedOut = true; finish(); } }, pm);
 }
 
 function choose(n) {
