@@ -4,13 +4,15 @@ Task v3 (proposed):
   3 paths x 5 stops. Path averages per stop: m+g, m, m-g (shuffled). Stop value = round(N(average, SD)).
   g = 1 (similar) or 4 (different), mixed within blocks. Clicking a stop takes TAU s (lock-out).
   Two timed blocks of BLOCK_S seconds each: play as many rounds as you can.
-  Block B adds a per-round look deadline = DL_FRAC x the agent's own median look time.
+  Block B adds a per-round deadline on the whole decision (start -> choice) = DL_FRAC x the agent's
+  own median decision time. Decision time = T_BASE + clicks x (TAU + T_THINK); then T_POST outside it.
 
 Agent (simplest Bayesian VOC):
   Prior per path average: N(m, SIG_MU^2), independent across paths (doesn't know the gap).
   Path value = revealed sum + unrevealed stops x posterior mean.
   Myopic VOC of one more reveal on path k: closed form, E[max(V_k', best other)] - max(V_k, best other).
-  Clicks while  VOC > c  (c = subjective cost per click, in points) and look time is left.
+  Clicks while  VOC > c  (c = subjective cost per click, in points) and decision time is left;
+  when the deadline hits it chooses with what it has seen.
   Choice: softmax(beta * V).
   Balanced = the c that maximises points per second; overthinker = c / 10; under-thinker = c x 2.
 
@@ -23,10 +25,12 @@ from task import RESULTS
 # ---------------- design (edit here) ----------------
 N_PATHS, STOPS = 3, 5
 M, GAPS, SD = 2.0, {'similar': 1.0, 'different': 4.0}, 2.0
-TAU = 1.0          # s per reveal
-T0 = 7.0           # s per round outside clicking (start, done, choose, confidence, feedback)
+TAU = 1.0          # s per reveal (lock-out)
+T_THINK = 0.5      # s of thinking per click, on top of the reveal
+T_BASE = 2.0       # s per decision without clicks (look at the board, pick)
+T_POST = 5.0       # s after the decision (confidence rating, feedback): outside the deadline
 BLOCK_S = 360      # 6-minute blocks
-DL_FRAC, DL_MIN = 0.6, 1.0
+DL_FRAC, DL_MIN = 0.6, T_BASE
 BETA = 0.5
 SESSIONS = 300
 # prior SD of a path average = spread of the true averages across conditions
@@ -67,14 +71,14 @@ def voc(rev, vals):
 def play_round(rng, g, cost, budget=np.inf):
     vals, means = make_round(rng, g)
     rev = np.zeros((N_PATHS, STOPS), bool); clicks = 0
-    while (clicks + 1) * TAU <= budget:
+    while T_BASE + (clicks + 1) * (TAU + T_THINK) <= budget:
         v = voc(rev, vals); k = int(np.argmax(v))
         if not v[k] > cost: break
         i = np.where(~rev[k])[0][0]; rev[k, i] = True; clicks += 1
     V = beliefs(rev, vals)[2]
     p = np.exp(BETA * (V - V.max())); p /= p.sum(); ch = rng.choice(N_PATHS, p=p)
     totals = vals.sum(1)
-    return dict(clicks=clicks, look_s=clicks * TAU, chose_best=ch == int(np.argmax(totals)),
+    return dict(clicks=clicks, decision_s=T_BASE + clicks * (TAU + T_THINK), chose_best=ch == int(np.argmax(totals)),
                 chose_best_mean=ch == int(np.argmax(means)), points=totals[ch],
                 regret=totals.max() - totals[ch])
 
@@ -86,7 +90,7 @@ def play_block(rng, cost, deadline_s=np.inf):
         if r % 2 == 0: order = rng.permutation(list(GAPS))
         gname = order[r % 2]
         res = play_round(rng, GAPS[gname], cost, deadline_s)
-        dur = T0 + res['look_s']
+        dur = res['decision_s'] + T_POST
         if t + dur > BLOCK_S: break
         t += dur; r += 1; rows.append(dict(gap=gname, round=r, **res))
     return rows
@@ -110,19 +114,19 @@ if __name__ == '__main__':
     for name, c in AGENTS.items():
         for s in range(SESSIONS):
             free = play_block(rng, c)
-            look = np.median([x['look_s'] for x in free])
-            dl = max(DL_MIN, DL_FRAC * look)                  # per-agent deadline, like the game
+            natural = np.median([x['decision_s'] for x in free])
+            dl = max(DL_MIN, DL_FRAC * natural)                  # per-agent deadline, like the game
             timed = play_block(rng, c, dl)
             for cond, blk in (('none', free), ('deadline', timed)):
                 for x in blk: rows.append(dict(agent=name, cost=c, session=s, deadline=cond, deadline_s=dl, **x))
     df = pd.DataFrame(rows); RESULTS.mkdir(exist_ok=True); df.to_csv(RESULTS / 'v3_sim.csv', index=False)
 
-    per_round = df.groupby(['agent', 'deadline', 'gap']).agg(clicks=('clicks', 'mean'), best=('chose_best', 'mean'),
+    per_round = df.groupby(['agent', 'deadline', 'gap']).agg(clicks=('clicks', 'mean'), dec_s=('decision_s', 'mean'), best=('chose_best', 'mean'),
                     points=('points', 'mean'), regret=('regret', 'mean')).round(2)
     blocks = df.groupby(['agent', 'deadline', 'session']).agg(rounds=('round', 'max'), pts=('points', 'sum'))
     per_block = blocks.groupby(['agent', 'deadline']).mean().round(1)
     dl = df.groupby('agent').deadline_s.median().round(2)
     text = (f'Balanced cost per click = {cb} points (maximises points per block). SIG_MU = {SIG_MU:.2f}\n\n'
             f'PER ROUND\n{per_round.to_string()}\n\nPER 6-MIN BLOCK (mean over {SESSIONS} sessions)\n{per_block.to_string()}\n\n'
-            f'Median per-round look deadline (s)\n{dl.to_string()}\n')
+            f'Median per-round decision deadline (s)\n{dl.to_string()}\n')
     (RESULTS / 'v3_summary.txt').write_text(text); print(text)

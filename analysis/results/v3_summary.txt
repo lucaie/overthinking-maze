@@ -1,33 +1,33 @@
-Balanced cost per click = 2 points (maximises points per block). SIG_MU = 2.38
+Balanced cost per click = 3 points (maximises points per block). SIG_MU = 2.38
 
 PER ROUND
-                                  clicks  best  points  regret
-agent         deadline gap                                    
-Balanced      deadline different    1.00  0.58   19.60   10.38
-                       similar      1.00  0.44   11.52    4.34
-              none     different    1.89  0.84   27.29    2.82
-                       similar      2.40  0.58   13.28    2.60
-Overthinker   deadline different    1.43  0.67   22.31    7.71
-                       similar      1.46  0.48   12.03    3.80
-              none     different    3.31  0.98   29.66    0.29
-                       similar      5.25  0.74   14.80    1.05
-Under-thinker deadline different    1.00  0.56   19.16   10.85
-                       similar      1.00  0.44   11.63    4.32
-              none     different    1.61  0.76   25.20    4.78
-                       similar      1.79  0.54   12.68    3.17
+                                  clicks  dec_s  best  points  regret
+agent         deadline gap                                           
+Balanced      deadline different    0.00   2.00  0.32    9.57   20.46
+                       similar      0.00   2.00  0.33   10.08    5.77
+              none     different    1.63   4.44  0.77   25.33    4.61
+                       similar      1.77   4.65  0.52   12.57    3.30
+Overthinker   deadline different    1.00   3.50  0.58   19.68   10.30
+                       similar      1.00   3.50  0.44   11.59    4.30
+              none     different    2.83   6.25  0.96   29.35    0.66
+                       similar      4.30   8.45  0.69   14.43    1.47
+Under-thinker deadline different    0.00   2.00  0.33    9.78   20.15
+                       similar      0.00   2.00  0.34   10.11    5.66
+              none     different    0.00   2.00  0.34   10.07   19.99
+                       similar      0.00   2.00  0.34   10.11    5.79
 
 PER 6-MIN BLOCK (mean over 300 sessions)
                         rounds    pts
 agent         deadline               
-Balanced      deadline    45.0  700.3
-              none        38.9  789.8
-Overthinker   deadline    42.6  730.5
-              none        31.4  698.6
-Under-thinker deadline    45.0  693.2
-              none        40.9  775.4
+Balanced      deadline    51.0  501.1
+              none        37.2  705.7
+Overthinker   deadline    42.0  656.8
+              none        28.7  628.0
+Under-thinker deadline    51.0  507.3
+              none        51.0  514.6
 
-Median per-round look deadline (s)
+Median per-round decision deadline (s)
 agent
-Balanced         1.2
-Overthinker      1.8
-Under-thinker    1.2
+Balanced         3.0
+Overthinker      3.9
+Under-thinker    2.0
