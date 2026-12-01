@@ -1,2 +1,3 @@
 __pycache__/
 *.pyc
+analysis/results/v3_sim.csv
