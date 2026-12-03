@@ -271,3 +271,21 @@ button.done small{font-size:9px;opacity:.7;margin-left:6px}
   background:url(img/brk_bulbs.png) center/cover no-repeat;animation:bulbfl 5s steps(1) infinite}
 @keyframes bulbfl{0%{opacity:.9}8%{opacity:.35}9%{opacity:.9}10%{opacity:.5}12%{opacity:.95}46%{opacity:.85}47%{opacity:.2}49%{opacity:.9}70%{opacity:1}88%{opacity:.8}89%{opacity:.45}90%{opacity:.95}100%{opacity:.9}}
 @media (prefers-reduced-motion:reduce){#brk::before{animation:none!important}}
+
+/* confidence pop-up (v4.2): Gemini frame as a stretchable border, buttons spaced out */
+#game .card{background:#0a0604a6}
+#game .confbox{box-sizing:border-box;width:min(560px,86%);max-width:none;padding:34px 46px 40px;border:42px solid transparent;border-image:url(img/pop_frame.png) 70 fill / 42px stretch;
+  background:none;box-shadow:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.7));display:flex;flex-direction:column;align-items:center}
+#game .confbox .ctitle{font:normal 22px var(--px);color:var(--gold);text-shadow:3px 3px 0 #000;white-space:nowrap}
+#game .confbox .sub{font:normal 32px/1.15 "Jersey 15",var(--sans);color:#f3e2c2;text-shadow:2px 2px 0 #000;text-align:center;max-width:400px;margin:6px 0 32px}
+#game .confbtns{gap:18px}
+#game .confbtns .pbtn{width:60px;height:60px;min-width:0;min-height:0;padding:0;font-size:22px}
+#game .conflabels{display:flex;justify-content:space-between;align-self:stretch;margin-top:16px;font:normal 26px "Jersey 15",var(--sans);color:#e8d4b0;text-shadow:2px 2px 0 #000}
+/* stretched Jersey 10 (15% wider) for the pop-up question, the clock and the panel labels */
+#game .confbox{width:min(640px,90%)}
+#game .confbox .sub{font:normal 42px/1 "Jersey 10",var(--sans);max-width:none;width:calc(480px / 1.15);transform:scaleX(1.15)}
+#game .conflabels{font:normal 30px "Jersey 10",var(--sans)}
+#game .conflabels span{display:inline-block;transform:scaleX(1.15);transform-origin:0 50%}#game .conflabels span:last-child{transform-origin:100% 50%}
+#game .shiftclock b{display:inline-block;transform:scaleX(1.15)}
+#game .lbl{font-family:"Jersey 10",var(--sans);font-size:24px;letter-spacing:1px;transform:scaleX(1.15)}
+@media (max-height:800px){#game .lbl{font-size:21px}}
