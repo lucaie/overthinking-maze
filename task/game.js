@@ -280,10 +280,11 @@ function tunnelGeometry() {
     for (let i = 1; i < seq.length; i++) { const [a, b] = [seq[i - 1], seq[i]]; fillRect(m, Math.min(a[0], b[0]) - half, Math.min(a[1], b[1]) - half, Math.max(a[0], b[0]) + half, Math.max(a[1], b[1]) + half); }
     const f = round(m.map((v, i) => v || camp[i])); f.forEach((v, i) => { if (v) all[i] = 1; });
     const d1 = morph(f, K1, true), d2 = morph(d1, K1, true);
-    edge[n] = runs(d1.map((v, i) => v && !f[i])); edgeHi[n] = runs(d2.map((v, i) => v && !f[i]));
-    // highlight outline (hover / chosen / result): the tunnel alone, cut at the camp, drawn ON TOP so it is a closed loop
-    const hm = m.map((v, i) => v && !camp[i]), hIn = morph(hm, K1, false), hIn2 = morph(hIn, K1, false);
-    edgeTop[n] = runs(hm.map((v, i) => v && !hIn2[i]));
+    edge[n] = runs(d1.map((v, i) => v && !f[i])); 
+    // highlight cap: closes the tunnel's outline across its mouth at the camp (same 2-px width), drawn on top of the floor
+    const hm = m.map((v, i) => v && !camp[i]), hd = morph(morph(hm, K1, true), K1, true), cn = morph(morph(camp, K1, true), K1, true);
+    edgeTop[n] = runs(hd.map((v, i) => v && cn[i] && !camp[i]));
+    const fh = round(hm), fh2 = morph(morph(fh, K1, true), K1, true); edgeHi[n] = runs(fh2.map((v, i) => v && !fh[i]));   // highlight outline = the tunnel only, not around the camp
   });
   const campR = round(camp); campR.forEach((v, i) => { if (v) all[i] = 1; });
   const ring = morph(campR, K1, true), ringIn = morph(campR, K1, false);   // a 2-pixel gold frame on the clearing's own border
