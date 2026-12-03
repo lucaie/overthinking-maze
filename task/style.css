@@ -387,3 +387,7 @@ button.done small{font-size:9px;opacity:.7;margin-left:6px}
 .presbar{gap:8px;padding:6px;opacity:.25}.presbar:hover,.presbar:focus-within{opacity:1}
 .presbar button{font-size:12px;padding:9px 11px;line-height:1}
 .presbar .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);min-width:0}
+/* presenter buttons: square, with a big pixel triangle drawn in the exact centre */
+.presbar button{width:38px;height:38px;padding:0;display:grid;place-items:center}
+.presbar button::before{content:"";width:14px;height:16px;background:#2a1606;clip-path:polygon(0 0,100% 50%,0 100%)}
+#presPrev::before{transform:scaleX(-1)}
