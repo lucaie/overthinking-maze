@@ -6,7 +6,7 @@
 // After a change, bump `version` so the CSV shows which rules a round was played under.
 // ============================================================
 const CFG = {
-  version: 'v4.2-mine',
+  version: 'v4.2b-mine',
 
   // --- Data: rounds + leaderboard go here (Google Apps Script web-app URL). Empty = local only.
   submitUrl: 'https://script.google.com/macros/s/AKfycbz_SbOh7OxDwT05wAmCnKTqZDFfKETDCZwrtf9Drnm-4Qz6xS5nz8f22L0Nv7Y1KDhF/exec',
