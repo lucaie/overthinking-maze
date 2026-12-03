@@ -56,5 +56,5 @@ const CFG = {
 
   // --- Animations ---
   digStepMs: 160,          // per spot when the crew digs the chosen tunnel
-  leaderboardSize: 10,
+  leaderboardSize: 8,
 };

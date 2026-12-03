@@ -9,8 +9,8 @@
 <link rel="preload" href="task/fonts/jersey-15-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="task/img/title_bg.jpg" as="image">
 <link rel="preload" href="task/img/inside_sharp.jpg" as="image">
-<link rel="stylesheet" href="task/style.css?v=20261203h">
-<link rel="stylesheet" href="task/intro.css?v=20261203h">
+<link rel="stylesheet" href="task/style.css?v=20261203i">
+<link rel="stylesheet" href="task/intro.css?v=20261203i">
 <!-- The game lives in task/: config.js (all settings), maze.js, data.js, art.js (pixel sprites), intro.js (title, instructions, quiz), game.js; images in task/img -->
 </head>
 <body>
@@ -97,21 +97,22 @@
     </aside>
   </section>
 
-  <section id="end" class="hide">
-    <p class="eyebrow">Shifts over</p>
-    <div class="endhead"><span data-icon="bars:5"></span><h1 class="ptitle">YOU MINED<br><span class="gold" id="endGold">0</span> GOLD</h1></div>
-    <div class="box scores">
-      <p class="boxtitle">★ HIGH SCORES ★</p>
+  <section id="end" class="hide"><div class="ecol">
+    <h1 class="etitle"><img src="task/img/t_youmined.png" alt="You mined"><b id="endGold" class="egold">0</b><img class="enug" src="task/img/tile_gold.png" alt=""><img src="task/img/t_gold.png" alt="gold"></h1>
+    <div class="eboard">
+      <img class="ehs" src="task/img/t_highscores.png" alt="High scores">
       <table class="board-t"><thead><tr><th>#</th><th>MINER</th><th>GOLD</th></tr></thead><tbody id="boardBody"></tbody></table>
       <p class="note" id="boardNote"></p>
-      <div class="row" id="nameRow"><input type="text" id="nameIn" maxlength="12" placeholder="YOUR MINER NAME" aria-label="Miner name"><button id="nameBtn">ENTER</button><span class="note" id="nameNote"></span></div>
     </div>
+    <div class="row" id="nameRow"><input type="text" id="nameIn" maxlength="12" placeholder="YOUR MINER NAME" aria-label="Miner name"><button id="nameBtn" class="pbtn gold">ENTER ▶</button></div>
+    <p class="note" id="nameNote"></p>
     <p id="sendNote"></p>
-    <p class="note">Your code: <b id="endCode"></b>. Send it to Luca if you ever want your data removed.</p>
-    <h2>Your shifts</h2>
-    <div class="scroll"><table><thead><tr><th>Condition</th><th>Rounds</th><th>Drills</th><th>Drilling (s)</th><th>Richest tunnel</th><th>Gold</th></tr></thead><tbody id="sumBody"></tbody></table></div>
-    <details><summary>Your data (one row per round)</summary><textarea id="csv" readonly></textarea><div class="row"><button id="copyBtn" class="ghost">Copy CSV</button><span id="copied" class="note"></span></div></details>
-  </section>
+    <p class="note ecode">Your code: <b id="endCode"></b> · send it to Luca if you ever want your data removed.</p>
+    <details class="estats"><summary>My stats</summary>
+      <div class="scroll"><table><thead><tr><th>Condition</th><th>Rounds</th><th>Drills</th><th>Drilling (s)</th><th>Richest tunnel</th><th>Gold</th></tr></thead><tbody id="sumBody"></tbody></table></div>
+      <details><summary>Your data (one row per round)</summary><textarea id="csv" readonly></textarea><div class="row"><button id="copyBtn" class="ghost">Copy CSV</button><span id="copied" class="note"></span></div></details>
+    </details>
+  </div></section>
 </div>
 <div id="phoneScr" class="hide" role="dialog" aria-label="Please use a computer">
   <img src="task/img/title.png" alt="The Gold Mine" class="ph-title">
@@ -124,11 +125,11 @@
   <img src="task/img/cart.png" alt="" class="ph-cart">
 </div>
 <div id="presBar" class="presbar hide" aria-label="Presenter controls"><button id="presPrev">◀ PREV</button><span id="presStep"></span><button id="presNext">NEXT ▶</button></div>
-<script src="task/config.js?v=20261203h"></script>
-<script src="task/maze.js?v=20261203h"></script>
-<script src="task/data.js?v=20261203h"></script>
-<script src="task/art.js?v=20261203h"></script>
-<script src="task/intro.js?v=20261203h"></script>
-<script src="task/game.js?v=20261203h"></script>
+<script src="task/config.js?v=20261203i"></script>
+<script src="task/maze.js?v=20261203i"></script>
+<script src="task/data.js?v=20261203i"></script>
+<script src="task/art.js?v=20261203i"></script>
+<script src="task/intro.js?v=20261203i"></script>
+<script src="task/game.js?v=20261203i"></script>
 </body>
 </html>
