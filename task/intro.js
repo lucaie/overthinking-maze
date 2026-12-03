@@ -25,13 +25,14 @@ const quizOk = () => quizSolved.every(Boolean);
     place(); s.style.animationDelay = (k * 0.45) + 's'; s.addEventListener('animationiteration', place);
   });
 
-  // title -> instructions: follow the cart into the mine
+  // title -> instructions: the camera moves forward into the mine and stops there; the zoomed title scene stays as the
+  // background of the instructions (titleScr is never hidden), then the cards fade in
   $('howBtn').onclick = () => {
     $('howBtn').disabled = true; $('titleScr').classList.add('go');
     setTimeout(() => {
-      $('titleScr').classList.add('hide'); $('instrScr').classList.remove('hide');
-      requestAnimationFrame(() => requestAnimationFrame(() => $('instrScr').classList.add('in')));
-    }, RMI ? 450 : 1900);
+      $('instrScr').classList.remove('hide');
+      requestAnimationFrame(() => requestAnimationFrame(() => $('instrScr').classList.remove('pre')));
+    }, RMI ? 300 : 1700);
   };
 
   // quiz
