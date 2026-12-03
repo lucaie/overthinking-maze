@@ -112,6 +112,7 @@ label input:checked{background:var(--gold);border-color:var(--gold);box-shadow:0
 /* board svg text */
 .q{font:700 17px var(--sans);fill:#f0dcbc;paint-order:stroke;stroke:var(--k);stroke-width:3px;pointer-events:none}
 .val{font:normal 12px var(--px);fill:#fff;paint-order:stroke;stroke:var(--k);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.val.neg{fill:#ffc2b4}
 .lab{font:normal 11px var(--px);fill:var(--gold);pointer-events:none}.lab.dark{fill:var(--k)}
 .tag{font:normal 8px var(--px);fill:#fff3dc;pointer-events:none}
 /* end */

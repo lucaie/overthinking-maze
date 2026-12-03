@@ -127,7 +127,7 @@ function newRound() {
 function startDrill() {
   T.tReady = now(); T.t0 = T.tReady; T.doneReady = false; phase = 'drill'; $('doneBtn').classList.remove('hide'); render();
   later(() => { if (phase === 'drill' && !T.doneReady) { T.doneReady = true; render(); } }, DONE_DELAY_MS);
-  msg.innerHTML = 'Click spots to <b>test-drill</b> them (each takes a moment). Press <b>DONE</b> (or Space) when you\'re ready to pick.';
+  msg.innerHTML = 'Click spots to <b>test-drill</b> them (each takes 1 second). Press <b>DONE</b> (or Space) when you\'re ready to pick.';
   if (T.night) {
     $('timer').classList.add('on'); const end = T.t0 + dlMs;
     const tick = () => {
@@ -254,16 +254,20 @@ function setDark(f) {   // f = lantern oil left (1 full, 0 empty). Only the rock
 }
 
 const SPRITE = 35;   // spot sprite size inside a 40-unit cell
-function spotSVG(x, y, v, state) {   // pixel sprites live in task/art.js
-  const use = (id, sz = SPRITE, dx = 0, dy = 0) => `<use href="#${id}" x="${x - sz / 2 + dx}" y="${y - sz / 2 + dy}" width="${sz}" height="${sz}"/>`;
-  if (state === 'hidden') return use('hidden') + `<text x="${x}" y="${y + 6}" text-anchor="middle" class="q">?</text>`;
-  if (state === 'drilling') return use('hidden') + `<g class="spin" shape-rendering="crispEdges" fill="${COL.gold}">`
+// Board tiles (v4.2): images in task/img (undrilled mound, gold, rock, dynamite), same icons as the instructions.
+const TILE = { hidden: 'task/img/tile_hidden.png', gold: 'task/img/tile_gold.png', rock: 'task/img/tile_rock.png', dyn: 'task/img/tile_dynamite.png' };
+function spotSVG(x, y, v, state) {
+  const img = (k, sz = SPRITE) => `<image href="${TILE[k]}" x="${x - sz / 2}" y="${y - sz / 2}" width="${sz}" height="${sz}" style="image-rendering:pixelated"/>`;
+  if (state === 'hidden') return img('hidden') + `<text x="${x}" y="${y + 6}" text-anchor="middle" class="q">?</text>`;
+  if (state === 'drilling') return img('hidden') + `<g class="spin" shape-rendering="crispEdges" fill="${COL.gold}">`
     + [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => `<rect x="${x + a * 17 - (a < 0 ? 0 : 7)}" y="${y + b * 17 - (b < 0 ? 0 : 3)}" width="7" height="3"/><rect x="${x + a * 17 - (a < 0 ? 0 : 3)}" y="${y + b * 17 - (b < 0 ? 0 : 7)}" width="3" height="7"/>`).join('') + `</g>`;
   const lab = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
-  if (v > 0) return use('nugget', 38) + `<text x="${x}" y="${y + 6}" text-anchor="middle" class="val">${lab}</text>`;
-  if (v < 0) return use('boulder', 37) + `<use href="#dynamite" x="${x + 6}" y="${y - 25}" width="14" height="15"/><text x="${x}" y="${y + 7}" text-anchor="middle" class="val">${lab}</text>`;
-  return use('pebble', 33) + `<text x="${x}" y="${y + 6}" text-anchor="middle" class="val">0</text>`;
+  if (v > 0) return img('gold', 38) + `<text x="${x}" y="${y + 6}" text-anchor="middle" class="val">${lab}</text>`;
+  if (v < 0) return img('dyn', 40) + `<rect x="${x - 14}" y="${y - 7}" width="28" height="16" fill="#1a0f08" opacity=".85" shape-rendering="crispEdges"/><text x="${x}" y="${y + 6}" text-anchor="middle" class="val neg">${lab}</text>`;
+  return img('rock', 34) + `<text x="${x}" y="${y + 6}" text-anchor="middle" class="val">0</text>`;
 }
+// preload the tiles so the first drill doesn't flash
+Object.values(TILE).forEach(src => { const i = new Image(); i.src = src; });
 
 const cellXY = ([x, y]) => [(x + CFG.R) * S, (y + CFG.R) * S];
 function edgeRects(cell, inSet, col, t = 3) {   // pixel border on the sides of a tunnel cell that face rock
@@ -380,10 +384,8 @@ document.addEventListener('visibilitychange', () => document.hidden ? goneAway()
 
 // ---------- Start (with comprehension check), demo, end ----------
 function start() {
-  const q1 = document.querySelector('input[name=q1]:checked'), q2 = document.querySelector('input[name=q2]:checked');
-  if (!q1 || !q2) { $('introNote').textContent = 'Please answer both questions first.'; return; }
-  compAttempts++;
-  if (q1.value !== 'sum' || q2.value !== 'time') { $('introNote').textContent = 'Not quite. Read the rules above again and try once more.'; return; }
+  if (!quizOk()) return;                      // the quiz pop-up (intro.js) must be all correct
+  compAttempts = 1 + quizWrong;
   const d = deviceInfo(); d.sessions++; saveDevice(d);
   demo = false; pid = d.code; deviceSession = d.sessions; sessionId = new Date().toISOString(); dlMs = CFG.dlDefault; naturalMs = ''; lanternBasis = 'default'; lanternBasisN = ''; lanternBasisMs = ''; total = 0; log = []; roundNo = 0; shiftEnd = null;
   $('introNote').textContent = ''; $('exitBtn').classList.add('hide'); plan = buildPlan(); seg = 0; runSegment();

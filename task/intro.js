@@ -1,0 +1,50 @@
+// ============================================================
+// INTRO (v4.2): title screen -> the cart rolls into the mine -> instructions -> quiz pop-up.
+// The quiz must be all correct to start; wrong answers show red with a hint and can be retried.
+// comp_attempts (logged) = 1 + number of wrong answers clicked (1 = all right first time).
+// Loaded after art.js, before game.js (game.js reads quizOk() and quizWrong).
+// ============================================================
+const QUIZ = [
+  { q: 'What is a tunnel worth?', a: ['Only the spots I drilled', 'All 8 spots added up', 'Its last spot'], ok: 1, card: 'THE GOAL' },
+  { q: 'What does one drill cost?', a: ['1 gold', 'No gold, but 1 second of shift time', 'Nothing at all'], ok: 1, card: 'DRILL' },
+  { q: 'At night, what happens when the lantern runs out?', a: ['The shift ends', 'I can\'t drill anymore, but I can still pick', 'I lose my gold'], ok: 1, card: 'SHIFTS' },
+  { q: 'How many rounds are in a shift?', a: ['One', 'As many as I can play in 2.5 minutes', 'Eight'], ok: 1, card: 'SHIFTS' },
+];
+let quizWrong = 0;
+const quizSolved = QUIZ.map(() => false);
+const quizOk = () => quizSolved.every(Boolean);
+
+(() => {
+  const stage = $('stage'), RMI = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fit = () => { const s = Math.min(innerWidth / 1280, innerHeight / 800); stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+
+  // gold sparkles: each star pops up at a new spot on the gold pile every cycle
+  document.querySelectorAll('.spk2').forEach((s, k) => {
+    const place = () => { s.style.left = (18 + Math.random() * 160) + 'px'; s.style.top = (2 + Math.random() * 55) + 'px'; };
+    place(); s.style.animationDelay = (k * 0.45) + 's'; s.addEventListener('animationiteration', place);
+  });
+
+  // title -> instructions: follow the cart into the mine
+  $('howBtn').onclick = () => {
+    $('howBtn').disabled = true; $('titleScr').classList.add('go');
+    setTimeout(() => {
+      $('titleScr').classList.add('hide'); $('instrScr').classList.remove('hide');
+      requestAnimationFrame(() => requestAnimationFrame(() => $('instrScr').classList.add('in')));
+    }, RMI ? 450 : 1900);
+  };
+
+  // quiz
+  $('quizQs').innerHTML = QUIZ.map((x, i) => `<div class="qq" data-q="${i}"><div class="lg">${i + 1}. ${x.q}</div>`
+    + x.a.map((a, j) => `<button class="qopt" data-j="${j}"><i class="r"></i>${a}</button>`).join('') + `<div class="why"></div></div>`).join('');
+  $('quizQs').addEventListener('click', e => {
+    const b = e.target.closest('.qopt'); if (!b || b.disabled) return;
+    const box = b.closest('.qq'), i = +box.dataset.q, j = +b.dataset.j, x = QUIZ[i];
+    box.querySelectorAll('.qopt').forEach(o => o.classList.remove('ok', 'bad'));
+    if (j === x.ok) { b.classList.add('ok'); quizSolved[i] = true; box.querySelector('.why').textContent = ''; box.querySelectorAll('.qopt').forEach(o => o.disabled = true); }
+    else { b.classList.add('bad'); quizWrong++; box.querySelector('.why').textContent = `Not quite. Try again (see the ${x.card} card).`; }
+    $('startBtn').disabled = !quizOk();
+  });
+  $('readyBtn').onclick = () => $('quizW').classList.remove('hide');
+  $('backBtn').onclick = () => $('quizW').classList.add('hide');
+})();

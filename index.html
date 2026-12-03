@@ -6,63 +6,61 @@
 <title>The Gold Mine</title>
 <link rel="preload" href="task/fonts/press-start-2p-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="task/fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="task/fonts/jersey-15-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="task/img/title_bg.jpg" as="image">
 <link rel="stylesheet" href="task/style.css">
-<!-- The game lives in task/: config.js (all settings), maze.js, data.js, art.js (pixel sprites), game.js -->
+<link rel="stylesheet" href="task/intro.css">
+<!-- The game lives in task/: config.js (all settings), maze.js, data.js, art.js (pixel sprites), intro.js (title, instructions, quiz), game.js; images in task/img -->
 </head>
 <body>
-<div class="wrap">
-  <section id="intro">
-    <header class="hero">
-      <div class="herotext">
-        <p class="eyebrow">A mining game · ~12 min · best on a laptop</p>
-        <h1 class="title"><span>THE GOLD</span><span>MINE</span></h1>
-        <p class="tagline">Scout the tunnels. Pick the richest. Dig for gold.</p>
-        <p>You're a miner. Three tunnels lead from your camp into the rock, and every spot along them hides something. One tunnel is usually richer than the others. Can you find it without wasting your shift?</p>
+<section id="intro">
+  <div class="stage" id="stage">
+    <!-- 1. title screen -->
+    <div class="scr" id="titleScr">
+      <div class="zoom" id="titleZoom">
+        <div class="bg" style="background-image:url(task/img/title_bg.jpg)"></div>
+        <i class="lglow" style="left:210px;top:343px"></i><i class="lglow d2" style="left:1070px;top:343px"></i>
       </div>
-      <div class="heroframe" id="heroArt"></div>
-    </header>
-
-    <h2>How to play</h2>
-    <div class="steps">
-      <div class="step"><span class="num">1</span><div class="stepart"><span data-icon="hidden:3"></span><span class="axeico" data-icon="pick:2"></span></div>
-        <b>Test-drill</b><p>Click spots to see what's inside. Free, but each drill takes 1 second.</p></div>
-      <div class="step"><span class="num">2</span><div class="stepart"><span class="keys"><i class="wide">DONE</i></span></div>
-        <b>Done drilling</b><p>Press <b>DONE</b> (or Space) when you've seen enough.</p></div>
-      <div class="step"><span class="num">3</span><div class="stepart"><span class="keys"><i>A</i><i>B</i><i>C</i></span></div>
-        <b>Pick a tunnel</b><p>Press A / B / C (buttons or keys) within a few seconds. No pick = no gold.</p></div>
-      <div class="step"><span class="num">4</span><div class="stepart"><span data-icon="cart:3"></span></div>
-        <b>Dig it</b><p>Your crew digs the whole tunnel: you get <b>every spot</b>, drilled or not.</p></div>
+      <div class="ttl" id="ttlBox">
+        <img class="ttlimg" src="task/img/title.png" alt="The Gold Mine">
+        <p class="tagl">Find the richest tunnel before your shift ends.</p>
+        <button class="pbtn" id="howBtn">HOW TO PLAY ▶</button>
+      </div>
+      <div class="cartw" id="cartW"><img src="task/img/cart.png" alt=""><div class="glint"><i></i></div><i class="spk2"></i><i class="spk2"></i><i class="spk2"></i><i class="spk2"></i></div>
+      <div class="black" id="titleBlack"></div>
     </div>
-
-    <div class="legend">
-      <span><span data-icon="nugget:2"></span><b class="g">Gold</b> adds to your haul</span>
-      <span><span data-icon="pebble:2"></span><b>Plain rock</b> is worth nothing</span>
-      <span><span class="hardico"><span data-icon="boulder:2"></span><span class="dyn" data-icon="dynamite:1"></span></span><b class="r">Hard rock</b> needs dynamite: costs gold</span>
+    <!-- 2. instructions, inside the mine -->
+    <div class="scr hide" id="instrScr">
+      <div class="bg" style="background-image:url(task/img/inside_bg.jpg)"></div>
+      <i class="lglow sm" style="left:295px;top:317px"></i><i class="lglow sm d2" style="left:985px;top:317px"></i>
+      <img class="htp" src="task/img/howtoplay.png" alt="How to play">
+      <div class="icards">
+        <div class="icard"><div class="ico"><img src="task/img/icon_tent.png" alt="" style="width:150px"></div><h3>THE GOAL</h3>
+          <ul><li>3 tunnels (A, B, C) start at your camp, with different amounts of gold.</li><li>Each tunnel has 8 spots.</li><li>A tunnel is worth all its spots added up.</li></ul>
+          <p class="hl">Pick the richest tunnel.</p></div>
+        <div class="icard"><div class="ico"><img src="task/img/icon_pickrock.png" alt="" style="width:128px"></div><h3>DRILL</h3>
+          <ul><li>Click a spot to see what's inside.</li><li>Each drill is free but takes 1 second.</li></ul>
+          <div class="leg"><div><img src="task/img/tile_gold.png" alt=""><span><b>Gold</b>: + gold</span></div><div><img src="task/img/tile_rock.png" alt=""><span><b>Rock</b>: 0</span></div><div><img src="task/img/tile_dynamite.png" alt=""><span><b>Dynamite</b>: − gold</span></div></div></div>
+        <div class="icard"><div class="ico"><span class="ikeys"><i style="padding:0 6px">DONE</i><i>A</i><i>B</i><i>C</i></span></div><h3>PICK</h3>
+          <ul><li>Press DONE when you've seen enough.</li><li>Pick A, B or C within 7 seconds. No pick = no gold.</li><li>You get every spot in that tunnel, drilled or not.</li><li>Then a new mine appears.</li></ul></div>
+        <div class="icard"><div class="ico"><img src="task/img/icon_switch.png" alt="" style="height:92px"><img src="task/img/icon_lantern.png" alt="" style="height:82px"></div><h3>SHIFTS</h3>
+          <ul><li>4 shifts of 2.5 min: day, night, day, night.</li><li>Play as many rounds as you can within each shift.</li><li>Your gold adds up over all rounds.</li><li>At night, your lantern lasts a few seconds per round: limited time to drill.</li><li>You can still pick after it runs out.</li></ul></div>
+      </div>
+      <div class="ready"><button class="pbtn" id="readyBtn">I'M READY ▶</button><button id="demoBtn" class="pbtn ghost hide">DEMO (NOTHING SAVED)</button></div>
+      <p class="foot"><span id="introNote" class="warn"></span> No personal data is collected: your game gets a random code, saved only in this browser. <span id="verNote"></span></p>
+      <div class="black out" id="instrBlack"></div>
+      <!-- 3. quiz pop-up -->
+      <div class="quizw hide" id="quizW">
+        <div class="qpanel" role="dialog" aria-label="Quick check">
+          <h2>QUICK CHECK</h2>
+          <div id="quizQs"></div>
+          <div class="qbtns"><button class="pbtn ghost" id="backBtn">◀ BACK TO INSTRUCTIONS</button><button class="pbtn" id="startBtn" disabled>START PRACTICE ▶</button></div>
+        </div>
+      </div>
     </div>
-
-    <div class="shifts">
-      <div class="shiftcard day"><span data-icon="bulb:3"></span><div><b>DAY SHIFT · 2 × 2.5 MIN</b><p>The lights are on. Drill as much as you like.</p></div></div>
-      <div class="shiftcard night"><span data-icon="lantern:3"></span><div><b>NIGHT SHIFT · 2 × 2.5 MIN</b><p>The power is out. Your lantern lasts only a short while each round, and the mine gets darker as it burns.</p></div></div>
-    </div>
-    <p class="note">First a short practice (3 day + 1 night round). Then 4 short shifts, day and night taking turns. Mine as many rounds as you like in each.</p>
-
-    <div class="check box">
-      <p class="boxtitle">QUICK CHECK</p>
-      <fieldset><legend>1. What is a tunnel worth?</legend>
-        <label><input type="radio" name="q1" value="last"> The value of its last spot</label>
-        <label><input type="radio" name="q1" value="sum"> All its spots added up (gold minus dynamite)</label>
-        <label><input type="radio" name="q1" value="drilled"> Only the spots I drilled</label></fieldset>
-      <fieldset><legend>2. What does test-drilling a spot cost?</legend>
-        <label><input type="radio" name="q2" value="gold"> 1 gold per drill</label>
-        <label><input type="radio" name="q2" value="free"> Nothing at all, and it's instant</label>
-        <label><input type="radio" name="q2" value="time"> No gold, but it takes 1 second</label></fieldset>
-    </div>
-    <div class="row"><button id="startBtn" class="big">START PRACTICE ▶</button><button id="demoBtn" class="ghost hide">Try a demo (nothing saved)</button></div>
-    <p class="note warn" id="introNote"></p>
-    <p class="note">No personal data is collected. Your game gets a random code, saved only in this browser.</p>
-    <p class="note" id="verNote"></p>
-  </section>
-
+  </div>
+</section>
+<div class="wrap">
   <section id="brk" class="hide">
     <div class="box brkbox">
       <div class="brkicon" id="brkIcon"></div>
@@ -116,6 +114,7 @@
 <script src="task/maze.js"></script>
 <script src="task/data.js"></script>
 <script src="task/art.js"></script>
+<script src="task/intro.js"></script>
 <script src="task/game.js"></script>
 </body>
 </html>
