@@ -47,7 +47,7 @@
         <div class="icard"><div class="ico"><img src="task/img/icon_switch.png" alt="" style="height:92px"><img src="task/img/icon_lantern.png" alt="" style="height:82px"></div><h3>SHIFTS</h3>
           <ul><li>4 shifts of 2.5 min: day, night, day, night.</li><li>Play as many rounds as you can within each shift.</li><li>Your gold adds up over all rounds.</li><li>At night, your lantern lasts a few seconds per round: limited time to drill.</li><li>You can still pick after it runs out.</li></ul></div>
       </div>
-      <div class="ready"><button class="pbtn" id="readyBtn">I'M READY ▶</button><button id="demoBtn" class="pbtn ghost hide">DEMO (NOTHING SAVED)</button></div>
+      <div class="ready"><button class="pbtn" id="readyBtn">I'M READY ▶</button></div>
       <p class="foot"><span id="introNote" class="warn"></span> No personal data is collected: your game gets a random code, saved only in this browser. <span id="verNote"></span></p>
       <!-- 3. quiz pop-up -->
       <div class="quizw hide" id="quizW">
@@ -110,6 +110,7 @@
     <details><summary>Your data (one row per round)</summary><textarea id="csv" readonly></textarea><div class="row"><button id="copyBtn" class="ghost">Copy CSV</button><span id="copied" class="note"></span></div></details>
   </section>
 </div>
+<div id="presBar" class="presbar hide" aria-label="Presenter controls"><button id="presPrev">◀ PREV</button><span id="presStep"></span><button id="presNext">NEXT ▶</button></div>
 <script src="task/config.js"></script>
 <script src="task/maze.js"></script>
 <script src="task/data.js"></script>

@@ -13,6 +13,10 @@ const DONE_DELAY_MS = 1000;   // DONE becomes available after the first drill or
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COL = { gold: '#ffc83d' };
 
+// ?demo = presenter mode: looks like the real task (intro, quiz, one day + one night shift, leaderboard), with
+// PREV / NEXT to jump between steps (also PageUp / PageDown, e.g. a presentation clicker). Nothing is saved or sent.
+const QS = new URLSearchParams(location.search), PRESENT = QS.has('demo');
+
 // --- Session state ---
 let pid = '', sessionId = '', deviceSession = '', demo = false, plan = [], seg = 0, segRound = 0, roundNo = 0, compAttempts = 0;
 let dlMs = CFG.dlDefault, naturalMs = '', T = null, total = 0, log = [], phase = 'intro', timers = [], raf = null, gapQueue = [];
@@ -54,6 +58,7 @@ function runSegment() {
     shiftEnd = now() + CFG.shiftMs; startClock(); show(['game']); newRound();
   }
   else end();
+  if (PRESENT) presLabel();
 }
 
 function showBreak(s) {
@@ -345,7 +350,7 @@ function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove(
 function status() {
   const s = plan[seg];
   const ic = T.night ? ART.icon('lantern', 2) : ART.icon('bulb', 2);
-  $('sShift').innerHTML = ic + '<span>' + (demo ? 'DEMO' : s.kind === 'practice' ? (T.night ? 'PRACTICE<br>NIGHT' : 'PRACTICE<br>DAY') : (s.night ? `NIGHT SHIFT<br>${s.part} OF ${nShifts}` : `DAY SHIFT<br>${s.part} OF ${nShifts}`)) + '</span>';
+  $('sShift').innerHTML = ic + '<span>' + (demo && !PRESENT ? 'DEMO' : s.kind === 'practice' ? (T.night ? 'PRACTICE<br>NIGHT' : 'PRACTICE<br>DAY') : (s.night ? `NIGHT SHIFT<br>${s.part} OF ${nShifts}` : `DAY SHIFT<br>${s.part} OF ${nShifts}`)) + '</span>';
   $('sRound').textContent = segRound + 1; $('sGold').textContent = shownGold = total;
 }
 function setChoices(on) { PATHS.forEach(n => { const b = $('ch' + n); b.disabled = !on; b.textContent = n; b.className = ''; }); $('choices').classList.toggle('live', on); }
@@ -385,6 +390,7 @@ document.addEventListener('visibilitychange', () => document.hidden ? goneAway()
 // ---------- Start (with comprehension check), demo, end ----------
 function start() {
   if (!quizOk()) return;                      // the quiz pop-up (intro.js) must be all correct
+  if (PRESENT) return startPresent();
   compAttempts = 1 + quizWrong;
   const d = deviceInfo(); d.sessions++; saveDevice(d);
   demo = false; pid = d.code; deviceSession = d.sessions; sessionId = new Date().toISOString(); dlMs = CFG.dlDefault; naturalMs = ''; lanternBasis = 'default'; lanternBasisN = ''; lanternBasisMs = ''; total = 0; log = []; roundNo = 0; shiftEnd = null;
@@ -399,16 +405,35 @@ function exitDemo(note) {
   clearTimers(); stopClock(); phase = 'intro'; demo = false; T = null; log = [];
   $('exitBtn').classList.add('hide'); $('conf').classList.remove('on'); show(['intro']); $('introNote').textContent = note || '';
 }
-async function end(preview = false) {
+function startPresent() {   // presenter demo: one day shift, one night shift, then the leaderboard; nothing saved
+  demo = true; pid = 'demo'; deviceSession = ''; sessionId = ''; dlMs = CFG.dlDefault; total = 0; log = []; roundNo = 0; shiftEnd = null;
+  buildPlan();   // sets up the mine order used by shift rounds
+  plan = [{ kind: 'break', id: 'shift', part: 1, night: false }, { kind: 'shift', part: 1, night: false },
+    { kind: 'break', id: 'shift', part: 2, night: true }, { kind: 'shift', part: 2, night: true }, { kind: 'end' }];
+  seg = 0; $('presBar').classList.remove('hide'); runSegment(); presLabel();
+}
+const PRES_NAMES = ['Day shift: intro', 'Day shift', 'Night shift: intro', 'Night shift', 'Leaderboard'];
+function presLabel() { $('presStep').textContent = `${seg + 1}/${plan.length} · ${PRES_NAMES[seg] || ''}`; $('presPrev').disabled = seg === 0; $('presNext').disabled = seg >= plan.length - 1; }
+function presGo(i) {
+  if (!PRESENT || !plan.length || i < 0 || i >= plan.length) return;
+  clearTimers(); stopClock(); $('conf').classList.remove('on'); $('toast').classList.remove('on');
+  seg = i; if (plan[i].kind === 'shift' && plan[i].night) dayMines = dayMines.length ? dayMines : mineOrder.slice(0, 8);
+  runSegment(); presLabel();
+}
+$('presPrev').onclick = () => presGo(seg - 1); $('presNext').onclick = () => presGo(seg + 1);
+document.addEventListener('keydown', e => { if (!PRESENT || $('presBar').classList.contains('hide')) return; if (e.key === 'PageDown') { e.preventDefault(); presGo(seg + 1); } else if (e.key === 'PageUp') { e.preventDefault(); presGo(seg - 1); } });
+
+async function end(preview = PRESENT) {
   clearTimers(); stopClock(); phase = 'end'; show(['end']);
   $('endGold').textContent = total; $('endCode').textContent = pid; showSummary();
+  $('endCode').parentElement.classList.toggle('hide', PRESENT);
   if (preview) {   // ?endtest: load the real leaderboard, save nothing
-    $('sendNote').textContent = 'TEST VIEW: nothing is saved. This only checks that the high scores load from the sheet.';
+    $('sendNote').textContent = PRESENT ? '' : 'TEST VIEW: nothing is saved. This only checks that the high scores load from the sheet.';
     $('boardBody').innerHTML = '<tr><td colspan="3">Loading the leaderboard…</td></tr>';
     const top = await fetchTop(); $('nameRow').classList.add('hide');
-    renderBoard(top, { player: 'TEST', session: 'test', gold: total, name: 'TEST VIEW', counts: true });
+    renderBoard(top, { player: 'TEST', session: 'test', gold: total, name: PRESENT ? 'YOU' : 'TEST VIEW', counts: true });
     if (!top) $('boardNote').textContent = CFG.submitUrl ? 'Could not load the leaderboard from the sheet.' : 'No sheet URL set.';
-    else $('boardNote').textContent = `Leaderboard loaded from the sheet ✓ (${top.length} saved game${top.length === 1 ? '' : 's'}). "TEST VIEW" is only shown here, not saved.`;
+    else $('boardNote').textContent = PRESENT ? '' : `Leaderboard loaded from the sheet ✓ (${top.length} saved game${top.length === 1 ? '' : 's'}). "TEST VIEW" is only shown here, not saved.`;
     return;
   }
   // leaderboard: the first FINISHED game on this device counts (an accidental refresh doesn't lock someone out)
@@ -428,8 +453,6 @@ async function end(preview = false) {
 // Warn before refreshing / closing mid-game (finished rounds are already saved; this prevents accidental exits)
 window.addEventListener('beforeunload', e => { if (!demo && !['intro', 'end'].includes(phase)) { e.preventDefault(); e.returnValue = ''; } });
 
-$('startBtn').onclick = start; $('demoBtn').onclick = startDemo; $('exitBtn').onclick = () => exitDemo('Demo exited. Nothing was saved.');
+$('startBtn').onclick = start; $('exitBtn').onclick = () => exitDemo('Demo exited. Nothing was saved.');
 $('verNote').textContent = 'Game version ' + CFG.version;
-const QS = new URLSearchParams(location.search);
-if (QS.has('demo')) $('demoBtn').classList.remove('hide');   // demo button only via ?demo (hidden for players)
 if (QS.has('endtest')) { demo = true; pid = 'TEST'; total = 123; log = []; end(true); }
