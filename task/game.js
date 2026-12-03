@@ -284,7 +284,7 @@ function tunnelGeometry() {
     // highlight cap: closes the tunnel's outline across its mouth at the camp (same 2-px width), drawn on top of the floor
     const hm = m.map((v, i) => v && !camp[i]), hd = morph(morph(hm, K1, true), K1, true), cn = morph(morph(camp, K1, true), K1, true);
     edgeTop[n] = runs(hd.map((v, i) => v && cn[i] && !camp[i]));
-    const fh = round(hm), fh2 = morph(morph(fh, K1, true), K1, true); edgeHi[n] = runs(fh2.map((v, i) => v && !fh[i]));   // highlight outline = the tunnel only, not around the camp
+    edgeHi[n] = runs(d2.map((v, i) => v && !f[i] && hd[i]));   // highlight outline = the normal outline, but only along the tunnel (stops where the camp starts)
   });
   const campR = round(camp); campR.forEach((v, i) => { if (v) all[i] = 1; });
   const ring = morph(campR, K1, true), ringIn = morph(campR, K1, false);   // a 2-pixel gold frame on the clearing's own border
