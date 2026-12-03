@@ -229,3 +229,45 @@ button.done small{font-size:9px;opacity:.7;margin-left:6px}
 #game .shiftclock b{font:normal 92px/.9 "Jersey 10",var(--sans);letter-spacing:2px}   /* clock: blocky but readable */
 #game .choices .pbtn.res span{font:normal 26px "Jersey 15",var(--sans)}
 @media (max-height:800px){#game .stats b{font-size:30px}#game .shiftclock b{font-size:74px}}
+
+/* break screen (v4.2): no frame, mine-interior background, big icon left + title/bullets right */
+#brk{position:fixed;inset:0;max-width:none;margin:0;z-index:5;display:grid;place-items:center;
+  background:radial-gradient(ellipse 60% 50% at 50% 52%,rgba(10,6,3,.62),rgba(10,6,3,.35) 60%,rgba(10,6,3,0) 100%),url(img/brk_day.jpg) center/cover}
+#brk.night{background:radial-gradient(ellipse 60% 55% at 50% 47%,rgba(4,3,8,.86),rgba(4,3,8,.66) 55%,rgba(4,3,8,.25) 100%),url(img/brk_night.jpg) center/cover}
+#brk .brow{display:flex;align-items:center;gap:clamp(30px,4vw,64px);max-width:min(1100px,92vw)}
+#brk .bico{height:clamp(160px,28vh,260px);width:auto;image-rendering:pixelated;filter:drop-shadow(6px 6px 0 #000)}
+#brk .bicow{position:relative;display:block;line-height:0}#brk .bico{position:relative;z-index:1}
+/* night: warm light radiating from the flame inside the lantern (flame at ~49% x, 65% y of the icon) */
+#brk.night .bicow::before{content:"";position:absolute;left:49%;top:65%;width:340%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(255,190,90,.55) 0%,rgba(255,150,50,.28) 14%,rgba(255,120,30,.1) 32%,rgba(255,110,20,0) 55%);animation:bglow 2.4s ease-in-out infinite alternate;pointer-events:none}
+#brk.night .bicow::after{content:"";position:absolute;left:49%;top:65%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;z-index:2;mix-blend-mode:screen;
+  background:radial-gradient(circle,rgba(255,230,160,.7),rgba(255,180,80,0) 70%);animation:bglow 1.3s steps(4) infinite alternate;pointer-events:none}
+@keyframes bglow{from{opacity:.75}to{opacity:1}}
+#brk .bttl{display:block;height:clamp(44px,7vh,66px);width:auto;image-rendering:pixelated}
+#brk .bsub{font:normal 32px/1 "Jersey 15",var(--sans);color:#f3e2c2;margin:8px 0 40px;text-shadow:2px 2px 0 #000}
+#brk .blist{list-style:none;padding:0;margin:0}
+#brk .blist li{position:relative;padding-left:28px;font:normal 30px/1.15 "Jersey 15",var(--sans);color:#f3e2c2;margin:0 0 20px;text-shadow:2px 2px 0 #000}
+#brk .blist li:last-child{margin-bottom:0}
+#brk .blist li::before{content:"";position:absolute;left:2px;top:10px;width:11px;height:11px;background:var(--gold);box-shadow:2px 2px 0 #000}
+#brk .blist b{font-weight:normal;color:var(--gold)}
+#brk .bcol{display:flex;flex-direction:column;align-items:center;gap:clamp(40px,7vh,70px)}
+#brk .pbtn{font-size:22px;padding:22px 52px}
+@media (max-width:900px){#brk .brow{flex-direction:column;text-align:left}#brk .blist li{font-size:24px}}
+/* break screen v2: no icon, everything centred, bigger text */
+#brk .bicow{display:none}
+#brk .btxt{display:flex;flex-direction:column;align-items:center}
+#brk .bttl{height:clamp(60px,11vh,100px)}
+#brk .bsub{text-align:center;font-size:clamp(28px,4.4vh,40px);margin:12px 0 clamp(30px,5.5vh,50px)}
+#brk .blist li{font-size:clamp(28px,4.3vh,38px);padding-left:34px;margin-bottom:clamp(14px,2.6vh,24px)}
+#brk .blist li::before{width:13px;height:13px;top:clamp(10px,1.6vh,14px)}
+#brk .pbtn{font-size:clamp(20px,2.9vh,26px);padding:clamp(18px,2.8vh,26px) clamp(44px,6vh,60px)}
+/* night: the only light is the player's own lantern, a warm flickering glow from below */
+#brk.night::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 55% 45% at 50% 100%,rgba(255,150,50,.28),rgba(255,120,30,.1) 50%,rgba(255,110,20,0) 75%);animation:lampfl 2.6s ease-in-out infinite alternate}
+@keyframes lampfl{0%{opacity:.8}35%{opacity:1}55%{opacity:.88}100%{opacity:.97}}
+#brk .bcol{position:relative;z-index:1}
+/* day: old mine bulbs, glow layer lined up with the background, flickering now and then */
+#brk:not(.night)::before{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+  background:url(img/brk_bulbs.png) center/cover no-repeat;animation:bulbfl 5s steps(1) infinite}
+@keyframes bulbfl{0%{opacity:.9}8%{opacity:.35}9%{opacity:.9}10%{opacity:.5}12%{opacity:.95}46%{opacity:.85}47%{opacity:.2}49%{opacity:.9}70%{opacity:1}88%{opacity:.8}89%{opacity:.45}90%{opacity:.95}100%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){#brk::before{animation:none!important}}
