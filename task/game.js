@@ -438,8 +438,8 @@ PATHS.forEach(n => {
   const b = $('ch' + n); b.onclick = () => choose(n);
   b.onmouseenter = () => { if (phase === 'pick') render(n); }; b.onmouseleave = () => { if (phase === 'pick') render(); };
 });
-$('confBtns').innerHTML = CFG.confScale.map(k => `<button data-k="${k}">${k}</button>`).join('');
-$('confLo').textContent = CFG.confLabels[0]; $('confHi').textContent = CFG.confLabels[1];
+$('confBtns').innerHTML = CFG.confScale.map(k => `<button class="pbtn gold" data-k="${k}">${k}</button>`).join('');
+$('confLo').textContent = '◀ ' + CFG.confLabels[0]; $('confHi').textContent = CFG.confLabels[1] + ' ▶';
 $('confBtns').addEventListener('click', e => { const b = e.target.closest('button'); if (b) rate(+b.dataset.k); });
 document.addEventListener('keydown', e => {
   if (e.code === 'Space' && phase === 'drill') { e.preventDefault(); if (T.doneReady && !T.revealing) { $('doneBtn').classList.add('pressed'); setTimeout(() => { $('doneBtn').classList.remove('pressed'); endDrill('done'); }, 140); } return; }
