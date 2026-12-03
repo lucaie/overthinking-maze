@@ -9,13 +9,18 @@
 <link rel="preload" href="task/fonts/jersey-15-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="task/img/title_bg.jpg" as="image">
 <link rel="preload" href="task/img/inside_sharp.jpg" as="image">
-<link rel="stylesheet" href="task/style.css?v=20261203m">
-<link rel="stylesheet" href="task/intro.css?v=20261203m">
+<link rel="stylesheet" href="task/style.css?v=20261203n">
+<link rel="stylesheet" href="task/intro.css?v=20261203n">
 <!-- The game lives in task/: config.js (all settings), maze.js, data.js, art.js (pixel sprites), intro.js (title, instructions, quiz), game.js; images in task/img -->
+<link rel="preload" href="task/fonts/press-start-2p-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"LoadPx";src:url(task/fonts/press-start-2p-latin-400-normal.woff2) format("woff2");font-display:block}
+#loadTxt{font:14px/1.6 "LoadPx",monospace!important;color:#ffc83d!important;letter-spacing:2px!important;text-shadow:3px 3px 0 #000}
+#loadTxt span{animation:ldots 1.2s steps(4) infinite;display:inline-block;width:3.2em;text-align:left;overflow:hidden;vertical-align:bottom}
+@keyframes ldots{from{width:0}to{width:3.2em}}</style>
 </head>
 <body>
 <div id="loadScr" style="position:fixed;inset:0;z-index:100;background:#140c0a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .5s">
-  <p style="margin:0;font:16px monospace;color:#ffc83d;letter-spacing:3px" id="loadTxt">LOADING THE MINE…</p>
+  <p style="margin:0;font:16px monospace;color:#ffc83d;letter-spacing:3px" id="loadTxt">LOADING THE MINE<span>...</span></p>
   <div style="width:240px;height:14px;border:3px solid #6b4a2a;background:#1a110b;box-shadow:inset 2px 2px 0 #000"><i id="loadBar" style="display:block;height:100%;width:0;background:#ffc83d;transition:width .2s"></i></div>
 </div>
 <section id="intro">
@@ -129,11 +134,11 @@
   <img src="task/img/cart.png" alt="" class="ph-cart">
 </div>
 <div id="presBar" class="presbar hide" aria-label="Presenter controls"><button id="presPrev" aria-label="Previous page"></button><span id="presStep" class="sr"></span><button id="presNext" aria-label="Next page"></button></div>
-<script src="task/config.js?v=20261203m"></script>
-<script src="task/maze.js?v=20261203m"></script>
-<script src="task/data.js?v=20261203m"></script>
-<script src="task/art.js?v=20261203m"></script>
-<script src="task/intro.js?v=20261203m"></script>
-<script src="task/game.js?v=20261203m"></script>
+<script src="task/config.js?v=20261203n"></script>
+<script src="task/maze.js?v=20261203n"></script>
+<script src="task/data.js?v=20261203n"></script>
+<script src="task/art.js?v=20261203n"></script>
+<script src="task/intro.js?v=20261203n"></script>
+<script src="task/game.js?v=20261203n"></script>
 </body>
 </html>
