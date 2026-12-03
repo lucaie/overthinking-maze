@@ -456,7 +456,7 @@ document.addEventListener('visibilitychange', () => document.hidden ? goneAway()
 // ---------- Start (with comprehension check), demo, end ----------
 function start() {
   if (!quizOk()) return;                      // the quiz pop-up (intro.js) must be all correct
-  if (PRESENT) return startPresent();
+  if (PRESENT) return presGo(3);
   compAttempts = 1 + quizWrong;
   const d = deviceInfo(); d.sessions++; saveDevice(d);
   demo = false; pid = d.code; deviceSession = d.sessions; sessionId = new Date().toISOString(); dlMs = CFG.dlDefault; naturalMs = ''; lanternBasis = 'default'; lanternBasisN = ''; lanternBasisMs = ''; total = 0; log = []; roundNo = 0; shiftEnd = null;
@@ -474,17 +474,25 @@ function exitDemo(note) {
 function startPresent() {   // presenter demo: one day shift, one night shift, then the leaderboard; nothing saved
   demo = true; pid = 'demo'; deviceSession = ''; sessionId = ''; dlMs = CFG.dlDefault; total = 0; log = []; roundNo = 0; shiftEnd = null;
   buildPlan();   // sets up the mine order used by shift rounds
-  plan = [{ kind: 'break', id: 'shift', part: 1, night: false }, { kind: 'shift', part: 1, night: false },
+  plan = [{ kind: 'intro', v: 'title' }, { kind: 'intro', v: 'rules' }, { kind: 'intro', v: 'quiz' },
+    { kind: 'break', id: 'shift', part: 1, night: false }, { kind: 'shift', part: 1, night: false },
     { kind: 'break', id: 'shift', part: 2, night: true }, { kind: 'shift', part: 2, night: true }, { kind: 'end' }];
-  seg = 0; $('presBar').classList.remove('hide'); runSegment(); presLabel();
+  $('presBar').classList.remove('hide');
 }
-const PRES_NAMES = ['Day shift: intro', 'Day shift', 'Night shift: intro', 'Night shift', 'Leaderboard'];
+const PRES_NAMES = ['Title', 'How to play', 'Quiz', 'Day shift: intro', 'Day shift', 'Night shift: intro', 'Night shift', 'Leaderboard'];
+function introShow(v) {   // presenter: jump between the intro pages
+  show(['intro']); phase = 'intro';
+  $('titleScr').classList.toggle('go', v !== 'title'); $('howBtn').disabled = v !== 'title';
+  $('instrScr').classList.toggle('hide', v === 'title'); $('instrScr').classList.toggle('pre', v === 'title');
+  $('quizW').classList.toggle('hide', v !== 'quiz');
+}
 function presLabel() { $('presStep').textContent = `${seg + 1}/${plan.length} · ${PRES_NAMES[seg] || ''}`; $('presPrev').disabled = seg === 0; $('presNext').disabled = seg >= plan.length - 1; }
 function presGo(i) {
   if (!PRESENT || !plan.length || i < 0 || i >= plan.length) return;
   clearTimers(); stopClock(); $('conf').classList.remove('on'); $('toast').classList.remove('on');
   seg = i; if (plan[i].kind === 'shift' && plan[i].night) dayMines = dayMines.length ? dayMines : mineOrder.slice(0, 8);
-  runSegment(); presLabel();
+  if (plan[i].kind === 'intro') introShow(plan[i].v); else runSegment();
+  presLabel();
 }
 $('presPrev').onclick = () => presGo(seg - 1); $('presNext').onclick = () => presGo(seg + 1);
 document.addEventListener('keydown', e => { if (!PRESENT || $('presBar').classList.contains('hide')) return; if (e.key === 'PageDown') { e.preventDefault(); presGo(seg + 1); } else if (e.key === 'PageUp') { e.preventDefault(); presGo(seg - 1); } });
@@ -521,4 +529,9 @@ window.addEventListener('beforeunload', e => { if (!demo && !['intro', 'end'].in
 
 $('startBtn').onclick = start; $('exitBtn').onclick = () => exitDemo('Demo exited. Nothing was saved.');
 $('verNote').textContent = 'Game version ' + CFG.version;
+document.querySelector('#end .estats').classList.toggle('hide', !QS.has('stats'));   // per-condition stats hidden from players (would reveal the design); ?stats shows them
+if (PRESENT) {   // presenter demo: bar from the first page, steps follow the presenter's clicks too
+  startPresent(); seg = 0; presLabel();
+  $('howBtn').addEventListener('click', () => { seg = 1; presLabel(); }); $('readyBtn').addEventListener('click', () => { seg = 2; presLabel(); }); $('backBtn').addEventListener('click', () => { seg = 1; presLabel(); });
+}
 if (QS.has('endtest')) { demo = true; pid = 'TEST'; total = 123; log = []; end(true); }

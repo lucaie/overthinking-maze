@@ -111,7 +111,7 @@ label input:checked{background:var(--gold);border-color:var(--gold);box-shadow:0
 @keyframes toast{0%{opacity:1;transform:translate(-50%,0)}85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 /* board svg text */
 .q{font:700 17px var(--sans);fill:#f0dcbc;paint-order:stroke;stroke:var(--k);stroke-width:3px;pointer-events:none}
-.val{font:normal 22px "Jersey 15",var(--sans);letter-spacing:.5px;fill:#fff;paint-order:stroke;stroke:var(--k);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+.val{font:normal 24px "Jersey 15",var(--sans);letter-spacing:1px;fill:#fff;paint-order:stroke;stroke:var(--k);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
 .val.neg{fill:#ffc2b4}
 .lab{font:normal 16px var(--px);fill:var(--gold);pointer-events:none}.lab.dark{fill:var(--k)}
 .tag{font:normal 8px var(--px);fill:#fff3dc;pointer-events:none}
@@ -292,7 +292,7 @@ button.done small{font-size:9px;opacity:.7;margin-left:6px}
 
 /* end page (v4.2): sunset outside the mine, chunky title, high-score board on the pop-up frame */
 #end{position:fixed;inset:0;max-width:none;margin:0;z-index:5;overflow:auto;
-  background:radial-gradient(ellipse 46% 60% at 50% 50%,rgba(12,7,4,.55),rgba(12,7,4,.15) 70%,rgba(12,7,4,0)),url(img/end_bg.jpg) center/cover}
+  background:linear-gradient(rgba(12,7,4,.62),rgba(12,7,4,.28) 22%,rgba(12,7,4,0) 40%),radial-gradient(ellipse 46% 60% at 50% 50%,rgba(12,7,4,.55),rgba(12,7,4,.15) 70%,rgba(12,7,4,0)),url(img/end_bg.jpg) center/cover}
 #end .ecol{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;padding:clamp(14px,3vh,34px) 20px 24px;gap:clamp(8px,1.6vh,14px)}
 #end .etitle{display:flex;align-items:center;gap:clamp(12px,1.4vw,22px);margin:0;filter:drop-shadow(0 6px 10px #000a)}
 #end .etitle img{height:clamp(40px,7vh,64px);image-rendering:pixelated}
@@ -371,3 +371,15 @@ button.done small{font-size:9px;opacity:.7;margin-left:6px}
 @keyframes eflame{0%{opacity:.7}20%{opacity:.95}35%{opacity:.8}55%{opacity:1}70%{opacity:.75}100%{opacity:.92}}
 @keyframes esp{0%{opacity:0}10%{opacity:.6}20%{opacity:1}35%{opacity:.4}45%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#end::before,#end::after,#end .ecol::before{animation:none}}
+/* soft dark halo behind the end title so the scene doesn't compete with it */
+#end .etitle{position:relative;isolation:isolate}
+#end .etitle::before{content:"";position:absolute;inset:-40% -8%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(12,7,4,.7),rgba(12,7,4,.45) 55%,rgba(12,7,4,0))}
+
+/* presenter bar (v4.2): pixel buttons + readable step label */
+.presbar{left:16px;bottom:16px;gap:12px;padding:8px 10px;background:#1a110be6;border:3px solid #6b4a2a;box-shadow:inset 2px 2px 0 #000,0 6px 14px #0009;opacity:.6;z-index:60}
+.presbar button{font:normal 11px var(--px);min-height:0;padding:10px 14px;color:#2a1606;background:var(--gold);border:0;cursor:pointer;
+  box-shadow:inset -3px -4px 0 var(--gold2),inset 3px 3px 0 #fff2b0,0 0 0 3px var(--k);
+  clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+.presbar button:active:not(:disabled){transform:translateY(2px);background:#d9a024}
+.presbar button:disabled{filter:grayscale(.8) brightness(.6);cursor:default}
+.presbar span{font:normal 20px "Jersey 15",var(--sans);color:#f3e2c2;min-width:170px;text-align:center;text-shadow:1px 1px 0 #000}
