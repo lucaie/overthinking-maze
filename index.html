@@ -8,6 +8,7 @@
 <link rel="preload" href="task/fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="task/fonts/jersey-15-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="task/img/title_bg.jpg" as="image">
+<link rel="preload" href="task/img/inside_sharp.jpg" as="image">
 <link rel="stylesheet" href="task/style.css">
 <link rel="stylesheet" href="task/intro.css">
 <!-- The game lives in task/: config.js (all settings), maze.js, data.js, art.js (pixel sprites), intro.js (title, instructions, quiz), game.js; images in task/img -->
@@ -20,19 +21,19 @@
       <div class="zoom" id="titleZoom">
         <div class="bg" style="background-image:url(task/img/title_bg.jpg)"></div>
         <i class="lglow" style="left:210px;top:343px"></i><i class="lglow d2" style="left:1070px;top:343px"></i>
+        <i class="lglow far" style="left:481px;top:402px"></i><i class="lglow far d2" style="left:800px;top:402px"></i>
+        <i class="fuse" style="left:1010px;top:598px"></i>
+        <div class="cartw" id="cartW"><img src="task/img/cart.png" alt=""><div class="glint"><i></i></div><i class="spk2"></i><i class="spk2"></i><i class="spk2"></i><i class="spk2"></i></div>
       </div>
       <div class="ttl" id="ttlBox">
         <img class="ttlimg" src="task/img/title.png" alt="The Gold Mine">
         <p class="tagl">Find the richest tunnel before your shift ends.</p>
         <button class="pbtn" id="howBtn">HOW TO PLAY ▶</button>
       </div>
-      <div class="cartw" id="cartW"><img src="task/img/cart.png" alt=""><div class="glint"><i></i></div><i class="spk2"></i><i class="spk2"></i><i class="spk2"></i><i class="spk2"></i></div>
-      <div class="black" id="titleBlack"></div>
-    </div>
+          </div>
     <!-- 2. instructions, inside the mine -->
-    <div class="scr hide" id="instrScr">
-      <div class="bg" style="background-image:url(task/img/inside_bg.jpg)"></div>
-      <i class="lglow sm" style="left:295px;top:317px"></i><i class="lglow sm d2" style="left:985px;top:317px"></i>
+    <div class="scr hide pre" id="instrScr">
+      <div class="bg sharp" style="background-image:url(task/img/inside_sharp.jpg)"></div>
       <img class="htp" src="task/img/howtoplay.png" alt="How to play">
       <div class="icards">
         <div class="icard"><div class="ico"><img src="task/img/icon_tent.png" alt="" style="width:150px"></div><h3>THE GOAL</h3>
@@ -48,7 +49,6 @@
       </div>
       <div class="ready"><button class="pbtn" id="readyBtn">I'M READY ▶</button><button id="demoBtn" class="pbtn ghost hide">DEMO (NOTHING SAVED)</button></div>
       <p class="foot"><span id="introNote" class="warn"></span> No personal data is collected: your game gets a random code, saved only in this browser. <span id="verNote"></span></p>
-      <div class="black out" id="instrBlack"></div>
       <!-- 3. quiz pop-up -->
       <div class="quizw hide" id="quizW">
         <div class="qpanel" role="dialog" aria-label="Quick check">
