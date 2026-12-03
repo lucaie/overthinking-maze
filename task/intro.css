@@ -98,3 +98,16 @@
 #instrScr .bg.sharp{background-size:100% 100%;transition:opacity .3s .4s}
 #instrScr.pre .bg.sharp{opacity:0}
 @media (prefers-reduced-motion:reduce){#titleScr.go .ttl{transition:opacity .3s;opacity:0}#titleScr.go .zoom{transition:none}#instrScr .htp,#instrScr .icards,#instrScr .ready,#instrScr .foot{transition:opacity .4s}}
+
+/* phone guard: shown instead of the game on small touch screens (title-page scene, message panel, the gold cart on the rails) */
+#phoneScr{position:fixed;inset:0;z-index:50;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:5vh 22px 2vh;box-sizing:border-box;text-align:center;color:#f3e2c2;font-family:"Jersey 15",sans-serif;
+  background:linear-gradient(rgba(10,6,3,.35),rgba(10,6,3,.15) 60%,rgba(10,6,3,0)),url(img/title_bg.jpg) 50% 100%/auto 100% no-repeat #140c0a}
+#phoneScr.hide{display:none}
+#phoneScr .ph-title{width:min(84vw,400px,40vh);image-rendering:pixelated;filter:drop-shadow(0 6px 10px #000a)}
+#phoneScr .ph-box{margin-top:3vh;width:min(86vw,400px);box-sizing:border-box;padding:12px 16px 10px;border:26px solid transparent;border-image:url(img/pop_frame.png) 70 fill / 26px stretch;
+  display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.4vh,12px);filter:drop-shadow(0 10px 18px #000c)}
+#phoneScr .ph-big{font:normal 26px/1 "Press Start 2P",monospace;font-size:clamp(14px,4.4vw,18px);color:var(--gold,#ffc83d);text-shadow:2px 2px 0 #000;margin:0;line-height:1.4}
+#phoneScr .ph-txt{font-size:clamp(18px,2.7vh,23px);line-height:1.15;margin:0;text-shadow:2px 2px 0 #000}#phoneScr b{font-weight:normal;color:var(--gold,#ffc83d)}
+#phoneScr .pbtn{font-size:13px;padding:14px 22px;margin-top:4px}
+#phoneScr .ph-url{font-size:17px;opacity:.7;word-break:break-all;margin:0}
+#phoneScr .ph-cart{margin-top:auto;width:min(46vw,220px,24vh);image-rendering:pixelated;filter:drop-shadow(0 8px 6px #000c)}

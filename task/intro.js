@@ -19,6 +19,16 @@ const quizOk = () => quizSolved.every(Boolean);
   const stage = $('stage'), RMI = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fit = () => { const s = Math.min(innerWidth / 1280, innerHeight / 800); stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
   addEventListener('resize', fit); fit();
+  // phones: the board is too small to play on, so stop here and ask for a computer (tablets and laptops pass)
+  const phone = Math.min(screen.width, screen.height) < 600 && matchMedia('(pointer:coarse)').matches;
+  if (phone && !/[?&]phoneok/.test(location.search)) {
+    const url = location.origin + location.pathname;
+    document.getElementById('phoneUrl').textContent = url.replace(/^https?:\/\//, '');
+    document.getElementById('phoneScr').classList.remove('hide');
+    document.getElementById('phoneCopy').onclick = e => {
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => e.target.textContent = 'COPIED!', () => e.target.textContent = 'COPY FAILED');
+    };
+  }
 
   // gold sparkles: each star pops up at a new spot on the gold pile every cycle
   document.querySelectorAll('.spk2').forEach((s, k) => {
