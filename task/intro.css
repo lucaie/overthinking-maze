@@ -83,12 +83,11 @@
   @keyframes glint{0%,70%{left:-40%;opacity:0}75%{opacity:.75}92%{left:120%;opacity:.5}100%{left:120%;opacity:0}}
 }
 /* title -> instructions: one picture. The camera moves forward into the mine and stops; the zoomed title scene IS the
-   instructions background (no second image, no crossfade). The cart, frame, pickaxe and dynamite slide off the screen
-   as we pass them; the lanterns deeper in end up beside the cards. Then the cards fade in. */
+   instructions background (no second image, no crossfade). The cart, frame, pickaxe and dynamite stay where they are and
+   slide off the screen as we zoom past them (zoom centre high enough that the cart leaves at the bottom); the lanterns deeper in end up beside the cards. Then the cards fade in. */
 #titleScr{z-index:0}
 #titleScr.go .ttl{opacity:0;pointer-events:none}
-#titleScr.go .zoom{transition:transform 2s cubic-bezier(.4,0,.35,1);transform:scale(2);transform-origin:50% 52%}
-#titleScr.go .cartw{transition:transform 1.3s cubic-bezier(.45,0,.7,.6);transform:translateY(330px) scale(1.25)}
+#titleScr.go .zoom{transition:transform 2s cubic-bezier(.4,0,.35,1);transform:scale(2);transform-origin:50% 38%}
 #titleScr.go .fuse{transition:opacity .6s;opacity:0}
 #instrScr{z-index:1}
 #instrScr .htp,#instrScr .icards,#instrScr .ready,#instrScr .foot{transition:opacity .7s}
@@ -96,4 +95,4 @@
 /* when the zoom ends, swap in a sharpened copy of exactly the same view (invisible swap, crisper picture) */
 #instrScr .bg.sharp{background-size:100% 100%;transition:opacity .3s .4s}
 #instrScr.pre .bg.sharp{opacity:0}
-@media (prefers-reduced-motion:reduce){#titleScr.go .ttl{transition:opacity .3s;opacity:0}#titleScr.go .zoom{transition:none}#titleScr.go .cartw{transition:none;opacity:0}#instrScr .htp,#instrScr .icards,#instrScr .ready,#instrScr .foot{transition:opacity .4s}}
+@media (prefers-reduced-motion:reduce){#titleScr.go .ttl{transition:opacity .3s;opacity:0}#titleScr.go .zoom{transition:none}#instrScr .htp,#instrScr .icards,#instrScr .ready,#instrScr .foot{transition:opacity .4s}}
