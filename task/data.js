@@ -81,8 +81,8 @@ function renderBoard(top, me) {
   rows.sort((a, b) => b.gold - a.gold);
   const rank = me.counts ? rows.findIndex(same) + 1 : 0;
   $('boardBody').innerHTML = rows.slice(0, CFG.leaderboardSize).map((x, i) =>
-    `<tr class="${same(x) ? 'mine' : ''}"><td>${i + 1}</td><td>${esc(x.name || x.player)}${same(x) ? ' (you)' : ''}</td><td>${x.gold}</td></tr>`).join('')
-    + (rank > CFG.leaderboardSize ? `<tr class="mine"><td>${rank}</td><td>${esc(me.name || me.player)} (you)</td><td>${me.gold}</td></tr>` : '');
+    `<tr class="${same(x) ? 'mine' : ''}"><td class="rk r${i + 1}">#${i + 1}</td><td class="nm"><span>${esc(x.name || x.player)}${same(x) && (x.name || x.player) !== 'YOU' ? ' (you)' : ''}</span></td><td>${x.gold}</td></tr>`).join('')
+    + (rank > CFG.leaderboardSize ? `<tr class="mine"><td class="rk">#${rank}</td><td class="nm"><span>${esc(me.name || me.player)} (you)</span></td><td>${me.gold}</td></tr>` : '');
   $('boardNote').textContent = !me.counts ? 'Only your first finished game on this device goes on the board, so this one isn\'t ranked.'
     : top ? (rank === 1 ? 'You\'re the top miner!' : `You're #${rank} of ${rows.length} miners.`)
       : 'The online leaderboard isn\'t available right now, so only your score is shown.';
