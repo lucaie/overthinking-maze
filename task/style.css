@@ -162,3 +162,9 @@ textarea{width:100%;height:150px;background:#0a0604;color:var(--ink);border:3px 
 button.done{background:var(--green);box-shadow:inset -3px -3px 0 #1f8a35,inset 3px 3px 0 #b8ffc6,0 4px 0 var(--k)}
 button.done small{font-size:9px;opacity:.7;margin-left:6px}
 .keys i.wide{width:auto;padding:0 8px;background:var(--green);box-shadow:inset -2px -2px 0 #1f8a35}
+
+/* presenter demo bar (?demo only) */
+.presbar{position:fixed;left:12px;bottom:12px;z-index:9;display:flex;align-items:center;gap:8px;background:#120b07e6;border:3px solid var(--k);box-shadow:inset 0 0 0 2px var(--line);padding:6px 8px;opacity:.55;transition:opacity .2s}
+.presbar:hover{opacity:1}
+.presbar button{font:normal 10px var(--px);min-height:30px;padding:0 10px}
+.presbar span{font:normal 9px var(--px);color:var(--soft);white-space:nowrap}
