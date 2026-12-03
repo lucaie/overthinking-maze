@@ -4,7 +4,7 @@ A small browser task for studying **overthinking as deliberation beyond the valu
 
 The design is Mouselab-MDP style (Callaway, Lieder, Krueger & Griffiths, 2017), themed as an arcade-style gold mine (original pixel art drawn in code, `task/art.js`). It focuses on **computational cost** (following Prof. Lai's feedback): how much do people look before choosing, depending on how different the options are, and does a time limit on looking help those who look too much? Policy complexity and the memory walk (v2.x) are left for future work. Full design: project doc `claude/v3_design.md`.
 
-Current version: **v4.1-mine** (v4-mine = same design with 3-min shifts and 2 night practice rounds, played briefly on Dec 1) (`task/`). Play it at https://lucaie.github.io/overthinking-maze/
+Current version: **v4.2-mine** (new intro + board art; v4.1-mine = same rules with the old intro; v4-mine = 3-min shifts and 2 night practice rounds, played briefly on Dec 1) (`task/`). Play it at https://lucaie.github.io/overthinking-maze/
 
 ## One round
 1. **Start:** click your camp.
@@ -18,7 +18,7 @@ Current version: **v4.1-mine** (v4-mine = same design with 3-min shifts and 2 ni
 **Gap:** *similar* (1) or *different* (4), alternating in shuffled pairs.
 
 ## Session
-- Intro + **2-question comprehension check** (attempts logged).
+- Intro: **title screen** → the cart rolls into the mine → **How to play** (4 cards: goal, drill, pick, shifts) → **4-question quiz** pop-up. Wrong answers turn red with a hint and can be retried; practice starts only when all 4 are right. The cards state the rules only, with no strategy hint (e.g. nothing like "drill less to earn more"), so they don't bias how much people drill.
 - **Practice:** 3 day rounds (calibrate the practice lantern), then 1 night round.
 - **Four 2.5-minute shifts: day, night, day, night (DNDN)**, as many rounds as you like. Each night lantern is recalibrated from the day shift just before it, so it follows learning. Analysis: N1 vs the mean of D1 and D2; N2 vs D2 adjusted for the D1→D2 trend. A big shift clock warns at 1 minute and 30 seconds left. (v3.x: two 5-minute shifts in random order, lantern from practice.)
 - **Matched mines:** shifts use a fixed bank of **60 mines (M01–M60, same for every player, 30 similar + 30 different; M01–M40 = the v3 bank)**, in one shuffled order per player. Day shifts take fresh bank mines (day 2 never repeats day 1); each night shift replays the previous day shift's mines in a reshuffled order, then gets random unmatched mines (`problem_id` = X). The two copies are rotated/mirrored differently with the A/B/C letters reshuffled, so they look different but match by `problem_id` (`mine_copy` = 1st / 2nd time seen). Practice mines are random.
@@ -31,7 +31,7 @@ Current version: **v4.1-mine** (v4-mine = same design with 3-min shifts and 2 ni
 - Each round is **sent automatically to a Google Sheet** (`submitUrl` in `config.js`; setup in [`sheet/SETUP.md`](sheet/SETUP.md)) and saved in the browser as a backup.
 
 One CSV row per round. Key columns:
-- **Design:** `player`, `session`, `device_session`, `version`, `round`, `block` (practice / shift1–shift4), `shift_index` (0 = practice), `shift` (day/night), `night`, `lantern_ms`, `natural_drill_ms` (day practice), `lantern_basis` (practice / prev_day_shift / all_day_shifts), `lantern_basis_n`, `lantern_basis_median_ms`, `gap_cond`, `gap`, `sd`, `problem_id`, `mine_copy` (1 = first time seen, 2 = second), `rotation`, `mirrored`, `letter_map` (displayed letter → bank tunnel 0–2), `reveal_ms`, `pick_window_ms`, `comp_attempts`
+- **Design:** `player`, `session`, `device_session`, `version`, `round`, `block` (practice / shift1–shift4), `shift_index` (0 = practice), `shift` (day/night), `night`, `lantern_ms`, `natural_drill_ms` (day practice), `lantern_basis` (practice / prev_day_shift / all_day_shifts), `lantern_basis_n`, `lantern_basis_median_ms`, `gap_cond`, `gap`, `sd`, `problem_id`, `mine_copy` (1 = first time seen, 2 = second), `rotation`, `mirrored`, `letter_map` (displayed letter → bank tunnel 0–2), `reveal_ms`, `pick_window_ms`, `comp_attempts` (v4.2: 1 + number of wrong quiz answers clicked; before: number of submit attempts)
 - **Tunnels:** `mean_*`, `reward_*` (totals), `len_*`, `drilled_*`, `best_path`, `best_mean_path`, `node_values`, `path_cells`
 - **Drilling:** `n_clicks`, `clicks` (node, value, time), `leader_after_each_click`, `time_first_click_ms`, `inter_click_ms`, `start_wait_ms`, `drill_ms`, `drill_ended_by` (done / lantern), `lantern_out`
 - **Choice:** `pick_ms`, `pick_timed_out`, `decision_ms` (drill + pick), `chosen_path`, `chosen_mean`, `chose_best`, `chose_best_mean`, `leader_at_choice`, `chose_leader`, `confidence`, `confidence_ms`
@@ -45,9 +45,13 @@ task/               the game
   config.js         ← ALL task settings: rewards, gaps, timings, deadline, session, submitUrl
   maze.js           path shapes and hidden values
   game.js           session structure, round flow, drawing, input
+  intro.js          title screen, cart transition, instructions, quiz (v4.2)
+  intro.css         intro layout (fixed 1280×800 stage scaled to the window) and animations
+  img/              intro backgrounds, cart, title images, card icons, board tiles (v4.2)
   data.js           device code, CSV columns (makeRow), sending, leaderboard, end summary
   art.js            original pixel-art sprites + tile patterns, generated in code
-  fonts/            Press Start 2P + Pixelify Sans (SIL Open Font License, self-hosted)
+  fonts/            Press Start 2P, Pixelify Sans, Jersey 15 (SIL Open Font License, self-hosted).
+                    The two big titles are images rendered with Pixelcraft (personal-use font, not shipped)
   style.css
 analysis/           the model and data analysis (Python)
   v3_sim.py         v3 model: Bayesian VOC agents, gap × deadline, clicks cost time
@@ -79,6 +83,7 @@ python analysis/simulate.py && python analysis/plots.py    # v1 model
 Findings of model v1 are in [`analysis/README.md`](analysis/README.md).
 
 ## Changelog
+- **v4.2-mine:** new intro and art; rules, timings and data unchanged (except `comp_attempts`, see above). Title screen with the mine entrance (flickering lanterns, sparkling cart of gold); "How to play" takes the player into the mine (the view follows the cart); 4 bullet cards; 4-question quiz pop-up with retry, adding "How many rounds are in a shift?" (an outside reader of the old text thought there was one round per shift). New board tiles: undrilled mound, gold, rock, dynamite (hard rock now shows as dynamite; negative numbers on a dark plate). Background and icon art made with Gemini from our prompts, cut out and placed in code. Fonts: Jersey 15 (body), Pixelify Sans (tagline).
 - **v3.3-mine:** after pilot feedback (accidental picks when the lantern ran out mid-clicking; accidental DONE on the camp): the board is for drilling only. **DONE** is a button in the panel (or Space); picking only with the A/B/C buttons or keys (hovering a button still highlights its tunnel). Games before this version may contain a few accidental picks/DONEs (`version` column).
 - **v3.2-mine:** matched pairs again (fixed bank of 40 mines, rotated/mirrored and re-lettered per shift, matched by `problem_id`); shifts 6 → 5 min; big shift clock with 1-min / 30-s warnings; pick by clicking a tunnel; smooth lantern fade that starts earlier.
 - **v3.1-mine (arcade):** full arcade restyle: pixel sprites (ore, rock, hard rock + dynamite, kerosene lantern, pickaxe, cart, gold bars, tent, bulb), dirt-tile board with carved tunnels, stepped lantern darkness, board zooms to fit each round's tunnels (camp centred), pixel UI, high-score table. Numbers use Press Start 2P (unambiguous digits). Rules, timing and data unchanged.
