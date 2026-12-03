@@ -123,7 +123,7 @@ function newRound() {
   T = { block: s.kind === 'shift' ? 'shift' + s.part : 'practice', night, prob, paths, clicks: [], leaders: [], t0: null, tDrillEnd: null, drillEnd: '',
     tChoice: null, chosen: null, confidence: null, pickTimedOut: false, revealing: null, away: [], awayStart: null, tShown: now(), dug: -1 };
   phase = 'ready'; buildBoard(); render(); setDark(1); status();
-  setChoices(false); $('nextBtn').classList.add('hide'); $('doneBtn').classList.add('hide'); $('conf').classList.remove('on'); $('result').className = 'result';
+  setChoices(false); $('choices').classList.add('hide'); $('nextBtn').classList.add('hide'); $('doneBtn').classList.add('hide'); $('conf').classList.remove('on'); $('result').className = 'result';   // A/B/C appear only after DONE (v4.2)
   $('game').classList.toggle('night', night);
   const prac = s.kind === 'practice' ? `Practice ${segRound + 1} of ${s.nights.length}. ` : '';
   msg.innerHTML = prac + (night ? 'Night shift: your lantern is full. ' : 'Day shift: the lights are on. ') + 'Click your <b>camp</b> (START) to begin.';
@@ -132,7 +132,7 @@ function newRound() {
 function startDrill() {
   T.tReady = now(); T.t0 = T.tReady; T.doneReady = false; phase = 'drill'; $('doneBtn').classList.remove('hide'); render();
   later(() => { if (phase === 'drill' && !T.doneReady) { T.doneReady = true; render(); } }, DONE_DELAY_MS);
-  msg.innerHTML = 'Click spots to <b>test-drill</b> them (each takes 1 second). Press <b>DONE</b> (or Space) when you\'re ready to pick.';
+  msg.innerHTML = 'Click spots to <b>test-drill</b> them. Press <b>DONE</b> or <b>Space</b> when you\'re ready to pick a tunnel.';
   if (T.night) {
     $('timer').classList.add('on'); const end = T.t0 + dlMs;
     const tick = () => {
@@ -157,7 +157,7 @@ function endDrill(by) {
   T.tDrillEnd = now(); T.drillEnd = by; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = [];
   $('timer').classList.remove('on'); $('doneBtn').classList.add('hide'); $('fx').innerHTML = '';
   if (T.night) setDark(by === 'lantern' ? 0 : Math.max(0.15, darkF));
-  phase = 'pick'; render(); setChoices(true);
+  phase = 'pick'; render(); setChoices(true); $('choices').classList.remove('hide');
   const pm = pickMs();
   msg.innerHTML = (by === 'lantern' ? '<b>Your lantern ran out.</b> ' : '') + `Pick a tunnel with the <b>A</b> / <b>B</b> / <b>C</b> buttons (or keys) within <b>${pm / 1000}s</b>.`;
   $('pickbar').classList.add('on'); const end = T.tDrillEnd + pm;
@@ -222,7 +222,10 @@ $('nextBtn').onclick = () => {
 $('brkBtn').onclick = () => { seg++; runSegment(); };
 
 // ---------- Drawing ----------
-const px = ([x, y]) => [(x + CFG.R) * S + S / 2, (y + CFG.R) * S + S / 2];
+// Drawing position of a cell. v4.2: the tunnels are drawn pushed CAMP_GAP away from the camp on each axis, so the
+// camp can be a bigger clearing. Only the drawing changes; the task's cells, values and order are exactly the same.
+const CAMP_GAP = 0;   // (kept at 0: spots stay evenly spaced)
+const px = ([x, y]) => [(x + CFG.R) * S + S / 2 + Math.sign(x) * CAMP_GAP, (y + CFG.R) * S + S / 2 + Math.sign(y) * CAMP_GAP];
 const revealedMean = p => { const v = p.vals.filter((_, i) => p.shown[i]); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
 const leader = () => {  // tunnel with the highest average of the spots drilled so far
   const m = PATHS.map(n => revealedMean(T.paths[n])), ok = m.filter(v => v !== null); if (!ok.length) return 'none';
@@ -237,12 +240,53 @@ function buildBoard() {
   const W = (2 * CFG.R + 1) * S, M = MARGIN, c = px([0, 0]);
   // zoom to fit this round's tunnels, camp always in the centre (bigger spots and numbers)
   const ext = Math.max(...PATHS.flatMap(n => T.paths[n].cells.map(([x, y]) => Math.max(Math.abs(x), Math.abs(y)))));
-  boardHalf = Math.max(5.3, ext + 1.4) * S;
-  svg.setAttribute('viewBox', `${c[0] - boardHalf} ${c[1] - boardHalf} ${2 * boardHalf} ${2 * boardHalf}`);
+  boardHalf = Math.max(5, ext + 1.55) * S + CAMP_GAP;
+  T.geom = tunnelGeometry();
+  fitView();
+  const BIG = 4000;   // rock and darkness cover the whole board area, whatever its shape
   svg.innerHTML = `<defs><radialGradient id="lamp" gradientUnits="userSpaceOnUse" cx="${c[0]}" cy="${c[1]}" r="${W}">`
-    + DARK_STEPS.map(([o], k) => `<stop id="ls${k}" offset="${o}" stop-color="${k < 1 ? '#ff9a2e' : '#000'}" stop-opacity="0"/>`).join('') + `</radialGradient></defs>`
-    + `<rect x="${-M}" y="${-M}" width="${W + 2 * M}" height="${W + 2 * M}" fill="url(#dirt)" shape-rendering="crispEdges"/>`
-    + `<rect id="dark" x="${-M}" y="${-M}" width="${W + 2 * M}" height="${W + 2 * M}" fill="url(#lamp)"/><g id="tun"></g><g id="fx"></g>`;
+    + DARK_STEPS.map(([o], k) => `<stop id="ls${k}" offset="${o}" stop-color="${k < 1 ? '#ff9a2e' : '#000'}" stop-opacity="0"/>`).join('') + `</radialGradient>`
+    + `</defs>`   // the rock itself is the board image behind the svg (task/img/board_bg.jpg)
+    + `<rect id="dark" x="${-BIG}" y="${-BIG}" width="${2 * BIG}" height="${2 * BIG}" fill="url(#lamp)"/><g id="tun"></g><g id="fx"></g>`;
+}
+// viewBox matches the board area's shape (wide or tall), with the tunnels' square in the middle
+function fitView() {
+  const c = px([0, 0]), r = svg.getBoundingClientRect(), asp = r.width && r.height ? r.width / r.height : 1;
+  const H = boardHalf / 0.86;   // svg spans the whole board image; keep tunnels inside the rocky rim (~86% of it)
+  const w = 2 * H * Math.max(1, asp), h = 2 * H * Math.max(1, 1 / asp);
+  svg.setAttribute('viewBox', `${c[0] - w / 2} ${c[1] - h / 2} ${w} ${h}`);
+}
+addEventListener('resize', () => { if (T && svg.querySelector('#tun')) fitView(); });
+
+// Tunnel shapes as chunky pixels (U svg units each): straight runs between spot centres, then every corner rounded
+// with pixel steps (opening rounds the outer corners, closing the inner ones). Edges = a 1-2 pixel ring around each tunnel.
+const U = 4, CAMP_HALF = S / 2 + 4;
+function tunnelGeometry() {
+  const pts = PATHS.flatMap(n => T.paths[n].cells.map(px)).concat([px([0, 0])]);
+  const x0 = Math.min(...pts.map(p => p[0])) - S, y0 = Math.min(...pts.map(p => p[1])) - S;
+  const W = Math.ceil((Math.max(...pts.map(p => p[0])) + S - x0) / U), H = Math.ceil((Math.max(...pts.map(p => p[1])) + S - y0) / U);
+  const blank = () => new Uint8Array(W * H);
+  const fillRect = (m, ax, ay, bx, by) => { for (let y = Math.max(0, Math.floor((ay - y0) / U)); y < Math.min(H, Math.ceil((by - y0) / U)); y++) for (let x = Math.max(0, Math.floor((ax - x0) / U)); x < Math.min(W, Math.ceil((bx - x0) / U)); x++) m[y * W + x] = 1; };
+  const disk = r => { const o = []; for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r + r * .8) o.push([dx, dy]); return o; };
+  const morph = (m, k, dil) => { const o = blank(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = dil ? 0 : 1; for (const [dx, dy] of k) { const xx = x + dx, yy = y + dy, s = xx >= 0 && yy >= 0 && xx < W && yy < H ? m[yy * W + xx] : 0; if (dil ? s : !s) { v = dil ? 1 : 0; break; } } o[y * W + x] = v; } return o; };
+  const K3 = disk(3), K2 = disk(2), K1 = disk(1);
+  const round = m => morph(morph(morph(morph(m, K3, false), K3, true), K2, true), K2, false);   // open (outer corners), then close (inner)
+  const half = S / 2 - 2, c = px([0, 0]);
+  const runs = m => { let s = ''; for (let y = 0; y < H; y++) for (let x = 0; x < W;) { if (!m[y * W + x]) { x++; continue; } let e = x; while (e < W && m[y * W + e]) e++; s += `<rect x="${x0 + x * U}" y="${y0 + y * U}" width="${(e - x) * U}" height="${U}"/>`; x = e; } return s; };
+  const camp = blank(); fillRect(camp, c[0] - CAMP_HALF, c[1] - CAMP_HALF, c[0] + CAMP_HALF, c[1] + CAMP_HALF);
+  const all = blank(), edge = {}, edgeHi = {};
+  PATHS.forEach(n => {
+    const m = blank(), seq = [[0, 0], ...T.paths[n].cells].map(px);
+    for (let i = 1; i < seq.length; i++) { const [a, b] = [seq[i - 1], seq[i]]; fillRect(m, Math.min(a[0], b[0]) - half, Math.min(a[1], b[1]) - half, Math.max(a[0], b[0]) + half, Math.max(a[1], b[1]) + half); }
+    const f = round(m.map((v, i) => v || camp[i])); f.forEach((v, i) => { if (v) all[i] = 1; });
+    const d1 = morph(f, K1, true), d2 = morph(d1, K1, true);
+    edge[n] = runs(d1.map((v, i) => v && !f[i])); edgeHi[n] = runs(d2.map((v, i) => v && !f[i]));
+  });
+  const campR = round(camp); campR.forEach((v, i) => { if (v) all[i] = 1; });
+  const ring = morph(campR, K1, true), ringIn = morph(campR, K1, false);   // a 2-pixel gold frame on the clearing's own border
+  // the free side of the camp (three tunnels, four sides): the START tag goes there
+  const used = PATHS.map(n => key(T.paths[n].cells[0])), free = DIRS.find(d => !used.includes(key(d))) || [0, 1];
+  return { floor: runs(all), edge, edgeHi, ring: runs(ring.map((v, i) => v && !ringIn[i])), free };
 }
 
 let darkF = 1;
@@ -258,18 +302,18 @@ function setDark(f) {   // f = lantern oil left (1 full, 0 empty). Only the rock
   });
 }
 
-const SPRITE = 35;   // spot sprite size inside a 40-unit cell
+const SPRITE = 33;   // spot sprite size inside a 40-unit cell (v4.2: a bit smaller, more room around)
 // Board tiles (v4.2): images in task/img (undrilled mound, gold, rock, dynamite), same icons as the instructions.
 const TILE = { hidden: 'task/img/tile_hidden.png', gold: 'task/img/tile_gold.png', rock: 'task/img/tile_rock.png', dyn: 'task/img/tile_dynamite.png' };
 function spotSVG(x, y, v, state) {
-  const img = (k, sz = SPRITE) => `<image href="${TILE[k]}" x="${x - sz / 2}" y="${y - sz / 2}" width="${sz}" height="${sz}" style="image-rendering:pixelated"/>`;
+  const img = (k, sz = SPRITE, dy = 0) => `<image href="${TILE[k]}" x="${x - sz / 2}" y="${y - sz / 2 + dy}" width="${sz}" height="${sz}" style="image-rendering:pixelated"/>`;
   if (state === 'hidden') return img('hidden') + `<text x="${x}" y="${y + 6}" text-anchor="middle" class="q">?</text>`;
   if (state === 'drilling') return img('hidden') + `<g class="spin" shape-rendering="crispEdges" fill="${COL.gold}">`
     + [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => `<rect x="${x + a * 17 - (a < 0 ? 0 : 7)}" y="${y + b * 17 - (b < 0 ? 0 : 3)}" width="7" height="3"/><rect x="${x + a * 17 - (a < 0 ? 0 : 3)}" y="${y + b * 17 - (b < 0 ? 0 : 7)}" width="3" height="7"/>`).join('') + `</g>`;
-  const lab = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
-  if (v > 0) return img('gold', 38) + `<text x="${x}" y="${y + 6}" text-anchor="middle" class="val">${lab}</text>`;
-  if (v < 0) return img('dyn', 40) + `<rect x="${x - 14}" y="${y - 7}" width="28" height="16" fill="#1a0f08" opacity=".85" shape-rendering="crispEdges"/><text x="${x}" y="${y + 6}" text-anchor="middle" class="val neg">${lab}</text>`;
-  return img('rock', 34) + `<text x="${x}" y="${y + 6}" text-anchor="middle" class="val">0</text>`;
+  const lab = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), num = `<text x="${x}" y="${y + 6}" text-anchor="middle" class="val${v < 0 ? ' neg' : ''}">${lab}</text>`;
+  if (v > 0) return img('gold', 36) + num;
+  if (v < 0) return img('dyn', 36) + num;
+  return img('rock', 32) + num;
 }
 // preload the tiles so the first drill doesn't flash
 Object.values(TILE).forEach(src => { const i = new Image(); i.src = src; });
@@ -287,16 +331,16 @@ function render(hover) {
   const tun = svg.querySelector('#tun'); if (!tun || !T) return;
   const st = px([0, 0]), fb = phase === 'feedback', digging = phase === 'dig', dark = T.night && phase === 'pick' && T.drillEnd === 'lantern';
   const sets = Object.fromEntries(PATHS.map(n => [n, new Set(T.paths[n].cells.map(key))])), any = k => k === '0,0' || PATHS.some(n => sets[n].has(k));
-  let floor = '', edges = '', h = '';
-  // carved tunnels: dark floor tiles, pixel border where they meet the rock
-  floor += `<rect x="${cellXY([0, 0])[0]}" y="${cellXY([0, 0])[1]}" width="${S}" height="${S}" fill="url(#floor)"/>`;
-  PATHS.forEach(n => {
-    const p = T.paths[n], chosen = T.chosen === n, hi = hover === n || ((phase === 'conf' || digging) && chosen);
-    const col = fb && chosen ? (n === T.best ? '#3fdc5a' : '#ff4d4d') : hi ? '#ffc83d' : dark ? '#6b4426' : '#a8693a';
-    p.cells.forEach(c => { const [x0, y0] = cellXY(c); floor += `<rect data-p="${n}" x="${x0}" y="${y0}" width="${S}" height="${S}" fill="url(#floor)" style="cursor:default"/>`; edges += edgeRects(c, k => k === '0,0' || sets[n].has(k), col, hi || (fb && chosen) ? 4 : 3); });
+  let edges = '', h = '';
+  // carved tunnels (v4.2): pixel shapes from tunnelGeometry(); edge colour per tunnel (gold on hover, green/red in the result)
+  const order = PATHS.slice().sort((a, b) => (a === T.chosen) - (b === T.chosen) || (a === hover) - (b === hover));
+  order.forEach(n => {
+    const chosen = T.chosen === n, hi = hover === n || ((phase === 'conf' || digging) && chosen);
+    const col = fb && chosen ? (n === T.best ? '#3fdc5a' : '#ff4d4d') : hi ? '#ffc83d' : dark ? '#5a4030' : '#9a6a3c';
+    edges += `<g fill="${col}">${hi || (fb && chosen) ? T.geom.edgeHi[n] : T.geom.edge[n]}</g>`;
   });
-  edges += edgeRects([0, 0], any, '#a8693a');
-  h += `<g shape-rendering="crispEdges">${floor}${edges}</g>`;
+  h += `<g shape-rendering="crispEdges">${edges}<g fill="url(#floor)">${T.geom.floor}</g></g>`;
+  h += `<image href="task/img/icon_tent.png" x="${st[0] - 25}" y="${st[1] - 14}" width="50" height="26" style="pointer-events:none"/>`;
   PATHS.forEach(n => {
     const p = T.paths[n], mineDig = T.chosen === n && (digging || fb);
     p.cells.forEach((c, i) => {
@@ -307,18 +351,16 @@ function render(hover) {
       h += `<g data-p="${n}" data-i="${i}" opacity="${op}" style="cursor:${phase === 'drill' && !shown && !T.revealing ? 'pointer' : 'default'}" class="${(p.shown[i] && phase === 'drill' && !RM) || (mineDig && i === T.dug) ? 'flip' : ''}">${spotSVG(x, y, p.vals[i], state)}</g>`;
     });
     // tunnel letter in a pixel tag just past the last spot
-    const a = p.cells[p.cells.length - 1], b = p.cells[p.cells.length - 2] || [0, 0], dx = a[0] - b[0], dy = a[1] - b[1], [ax, ay] = px(a), lx = ax + dx * 34, ly = ay + dy * 34;
+    const a = p.cells[p.cells.length - 1], b = p.cells[p.cells.length - 2] || [0, 0], dx = a[0] - b[0], dy = a[1] - b[1], [ax, ay] = px(a), lx = ax + dx * 38, ly = ay + dy * 38;
     const best = fb && n === T.best;
-    h += `<g data-p="${n}" shape-rendering="crispEdges" style="cursor:default"><rect x="${lx - 13}" y="${ly - 13}" width="26" height="26" fill="${best ? '#3fdc5a' : '#1a0f08'}"/><rect x="${lx - 10}" y="${ly - 10}" width="20" height="20" fill="none" stroke="${best ? '#1a0f08' : '#ffc83d'}" stroke-width="2"/></g>`
-      + `<text x="${lx}" y="${ly + 6}" text-anchor="middle" class="lab${best ? ' dark' : ''}">${n}</text>`;
+    h += `<g data-p="${n}" shape-rendering="crispEdges" style="cursor:default"><rect x="${lx - 17}" y="${ly - 17}" width="34" height="34" fill="${best ? '#3fdc5a' : '#1a0f08'}"/><rect x="${lx - 13}" y="${ly - 13}" width="26" height="26" fill="none" stroke="${best ? '#1a0f08' : '#ffc83d'}" stroke-width="2"/></g>`
+      + `<text x="${lx}" y="${ly + 8}" text-anchor="middle" class="lab${best ? ' dark' : ''}">${n}</text>`;
   });
-  // camp: tent; START (gold, blinking) before drilling, DONE (green, blinking) once you may stop
-  const start = phase === 'ready', live = start, [cx0, cy0] = cellXY([0, 0]);
-  const fcol = '#ffc83d';
-  h += `<g data-start="1" style="cursor:${live ? 'pointer' : 'default'}"><rect x="${cx0}" y="${cy0}" width="${S}" height="${S}" fill="transparent"/>`
-    + `<use href="#tent" x="${st[0] - 16}" y="${st[1] - 9}" width="32" height="18"/>`
-    + (live ? `<g class="${RM ? '' : 'pulse'}" shape-rendering="crispEdges"><rect x="${cx0 - 3}" y="${cy0 - 3}" width="${S + 6}" height="${S + 6}" fill="none" stroke="${fcol}" stroke-width="4"/></g>`
-      + `<g shape-rendering="crispEdges"><rect x="${st[0] - 26}" y="${cy0 + S + 4}" width="52" height="16" fill="${fcol}"/></g><text x="${st[0]}" y="${cy0 + S + 16}" text-anchor="middle" class="tag" fill="#1a0f08" style="fill:#1a0f08">START</text>` : '')
+  // camp = START button before drilling: the clearing's border blinks gold, a START tag sits on the camp's free side
+  const live = phase === 'ready', ch = CAMP_HALF, [fx, fy] = px(T.geom.free);
+  h += `<g data-start="1" style="cursor:${live ? 'pointer' : 'default'}"><rect x="${st[0] - ch}" y="${st[1] - ch}" width="${2 * ch}" height="${2 * ch}" fill="transparent"/>`
+    + (live ? `<g class="${RM ? '' : 'pulse'}" shape-rendering="crispEdges" fill="#ffc83d">${T.geom.ring}</g>`
+      + `<g shape-rendering="crispEdges"><rect x="${fx - 28}" y="${fy - 9}" width="56" height="18" fill="#1a0f08"/><rect x="${fx - 26}" y="${fy - 7}" width="52" height="14" fill="#ffc83d"/><rect x="${fx - 26}" y="${fy + 4}" width="52" height="3" fill="#c97a12"/></g><text x="${fx}" y="${fy + 4}" text-anchor="middle" class="tag" style="fill:#1a0f08">START</text>` : '')
     + `</g>`;
   tun.innerHTML = h;
   $('doneBtn').disabled = !(phase === 'drill' && T.doneReady && !T.revealing);
@@ -335,9 +377,25 @@ function revealFx(c, v) {
   let s = ''; for (let k = 0; k < 5; k++) { const a = k / 5 * 6.28 + Math.random(), d = 19 + Math.random() * 6; s += `<use href="#spark" x="${(x + Math.cos(a) * d - 5).toFixed(0)}" y="${(y + Math.sin(a) * d - 5).toFixed(0)}" width="10" height="10" class="spk" style="animation-delay:${k * 50}ms"/>`; }
   fx.innerHTML = s; later(() => { if (phase === 'drill') fx.innerHTML = ''; }, 700);
 }
-function cartFx(c) {
+function cartFx(c) {   // the crew's cart rides along the freshly laid rails
   const [x, y] = px(c);
-  svg.querySelector('#fx').innerHTML = `<use href="#cart" x="${x - 17}" y="${y - 38}" width="34" height="25.5"/>`;
+  svg.querySelector('#fx').innerHTML = `<image href="task/img/cart.png" x="${x - 19}" y="${y - 24}" width="38" height="36"/>`;
+}
+// Rails (v4.2): laid cell by cell as the crew digs the chosen tunnel, from the camp outwards; stay in the result view.
+function railsSVG() {
+  if (!T || !T.chosen || !(phase === 'dig' || phase === 'feedback')) return '';
+  const cells = T.paths[T.chosen].cells, upto = phase === 'feedback' ? cells.length - 1 : T.dug;
+  let s = '';
+  const seg = ([ax, ay], [bx, by]) => {   // half-cell piece of track from a to b (centres in svg units)
+    const dx = Math.sign(bx - ax), dy = Math.sign(by - ay), len = Math.abs(bx - ax) + Math.abs(by - ay), ox = -dy * 8, oy = dx * 8;
+    for (let k = 3; k < len; k += 8) s += `<rect x="${ax + dx * k - (dy ? 11 : 2)}" y="${ay + dy * k - (dx ? 11 : 2)}" width="${dy ? 22 : 4}" height="${dx ? 22 : 4}" fill="#6b4426"/>`;
+    [-1, 1].forEach(sg => s += `<line x1="${ax + ox * sg}" y1="${ay + oy * sg}" x2="${bx + ox * sg}" y2="${by + oy * sg}" stroke="#a9a49c" stroke-width="2.5"/>`);
+  };
+  for (let i = 0; i <= Math.min(upto, cells.length - 1); i++) {
+    const c = px(cells[i]), prev = px(i ? cells[i - 1] : [0, 0]), mid = [(c[0] + prev[0]) / 2, (c[1] + prev[1]) / 2];
+    seg(mid, c); if (i) { const pm = prev; seg(pm, mid); } else seg(prev, mid);
+  }
+  return `<g shape-rendering="crispEdges" style="pointer-events:none">${s}</g>`;
 }
 function countGold(target, instant) {     // animated gold counter (real shifts only)
   if (T.block === 'practice') return;
@@ -349,15 +407,16 @@ function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove(
 
 function status() {
   const s = plan[seg];
-  const ic = T.night ? ART.icon('lantern', 2) : ART.icon('bulb', 2);
-  $('sShift').innerHTML = ic + '<span>' + (demo && !PRESENT ? 'DEMO' : s.kind === 'practice' ? (T.night ? 'PRACTICE<br>NIGHT' : 'PRACTICE<br>DAY') : (s.night ? `NIGHT SHIFT<br>${s.part} OF ${nShifts}` : `DAY SHIFT<br>${s.part} OF ${nShifts}`)) + '</span>';
+  const ttl = demo && !PRESENT ? 'DEMO' : s.kind === 'practice' ? 'PRACTICE' : T.night ? 'NIGHT SHIFT' : 'DAY SHIFT';
+  const sub = demo && !PRESENT ? '' : s.kind === 'practice' ? (T.night ? 'Night' : 'Day') : `Shift ${s.part} of ${nShifts}`;
+  $('sShift').innerHTML = `<span class="stt"><b>${ttl}</b><em>${sub}</em></span>`;   // the lantern icon lives in the oil box (night only)
   $('sRound').textContent = segRound + 1; $('sGold').textContent = shownGold = total;
 }
-function setChoices(on) { PATHS.forEach(n => { const b = $('ch' + n); b.disabled = !on; b.textContent = n; b.className = ''; }); $('choices').classList.toggle('live', on); }
+function setChoices(on) { PATHS.forEach(n => { const b = $('ch' + n); b.disabled = !on; b.textContent = n; b.className = 'pbtn'; }); $('choices').classList.toggle('live', on); }
 function showTotals() {   // feedback: totals on the buttons. Yours solid green (richest) or red; richest-not-yours light green
   PATHS.forEach(n => {
     const b = $('ch' + n), v = T.totals[n], cls = n === T.chosen ? (n === T.best ? 'win' : 'lose') : n === T.best ? 'best' : 'other';
-    b.textContent = `${n}  ${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}`; b.className = 'res ' + cls;
+    b.innerHTML = `<small>${n}</small><span>${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</span>`; b.className = 'pbtn res ' + cls;
   });
 }
 
@@ -376,7 +435,7 @@ $('confBtns').innerHTML = CFG.confScale.map(k => `<button data-k="${k}">${k}</bu
 $('confLo').textContent = CFG.confLabels[0]; $('confHi').textContent = CFG.confLabels[1];
 $('confBtns').addEventListener('click', e => { const b = e.target.closest('button'); if (b) rate(+b.dataset.k); });
 document.addEventListener('keydown', e => {
-  if (e.code === 'Space' && phase === 'drill') { e.preventDefault(); if (T.doneReady && !T.revealing) endDrill('done'); return; }
+  if (e.code === 'Space' && phase === 'drill') { e.preventDefault(); if (T.doneReady && !T.revealing) { $('doneBtn').classList.add('pressed'); setTimeout(() => { $('doneBtn').classList.remove('pressed'); endDrill('done'); }, 140); } return; }
   if (phase === 'conf' && CFG.confScale.includes(+e.key)) rate(+e.key);
   else if (phase === 'pick' && PATHS.includes(e.key.toUpperCase())) choose(e.key.toUpperCase());
 });

@@ -113,7 +113,7 @@ label input:checked{background:var(--gold);border-color:var(--gold);box-shadow:0
 .q{font:700 17px var(--sans);fill:#f0dcbc;paint-order:stroke;stroke:var(--k);stroke-width:3px;pointer-events:none}
 .val{font:normal 12px var(--px);fill:#fff;paint-order:stroke;stroke:var(--k);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
 .val.neg{fill:#ffc2b4}
-.lab{font:normal 11px var(--px);fill:var(--gold);pointer-events:none}.lab.dark{fill:var(--k)}
+.lab{font:normal 16px var(--px);fill:var(--gold);pointer-events:none}.lab.dark{fill:var(--k)}
 .tag{font:normal 8px var(--px);fill:#fff3dc;pointer-events:none}
 /* end */
 #end{max-width:820px;margin:0 auto}
@@ -168,3 +168,58 @@ button.done small{font-size:9px;opacity:.7;margin-left:6px}
 .presbar:hover{opacity:1}
 .presbar button{font:normal 10px var(--px);min-height:30px;padding:0 10px}
 .presbar span{font:normal 9px var(--px);color:var(--soft);white-space:nowrap}
+
+/* game page (v4.2): board = Gemini's rock floor with its rocky rim (one image, fixed proportions, never stretched);
+   the tunnels svg sits on the rock inside the rim. Panel = Gemini's frame in three pieces (top cap, stretchy middle,
+   bottom cap), so it fits any amount of content and any window height. */
+#game{--pw:clamp(330px,26vw,420px);position:fixed;inset:0;max-width:none;margin:0;display:grid;grid-template-columns:minmax(0,1fr) var(--pw);gap:0;align-items:stretch;background:#140c0a}
+#game .board{border:0;box-shadow:none;height:100vh;line-height:0;background:none;display:grid;place-items:center;overflow:hidden}
+#game .bw{position:relative;width:min(100%,calc(100vh * 1880 / 1602));aspect-ratio:1880/1602;background:url(img/board_bg.jpg) center/100% 100% no-repeat}
+#game .board svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+#game .panel{position:relative;top:0;height:100vh;box-sizing:border-box;overflow-y:auto;border:0;border-radius:0;box-shadow:none;gap:14px;
+  background:url(img/panel_top.png) top/100% auto no-repeat,url(img/panel_bot.png) bottom/100% auto no-repeat,url(img/panel_mid.png) top/100% auto repeat-y;
+  padding:calc(var(--pw) * .09) calc(var(--pw) * .12) calc(var(--pw) * .2)}
+#game .shift{justify-content:center;align-items:center;text-align:left;border:0;min-height:calc(var(--pw) * .21);padding:0 0 calc(var(--pw) * .05);margin-bottom:calc(var(--pw) * .02);gap:16px;box-sizing:border-box}
+#game .stt{display:flex;flex-direction:column;align-items:center;gap:10px}
+#game .stt b{font:normal calc(var(--pw) * .066) var(--px);color:var(--gold);text-shadow:3px 3px 0 #000;white-space:nowrap}
+#game .stt em{font:normal 26px/1 "Jersey 15",var(--sans);color:#f3e2c2;letter-spacing:1px;text-shadow:2px 2px 0 #000}
+/* night: lantern oil box = big lantern + label + bar */
+#game #timer.on{display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:8px;align-items:center;background:#1a110b;border:3px solid #6b4a2a;box-shadow:inset 2px 2px 0 #000;padding:10px 14px}
+#game #timer .lbl{grid-column:2;justify-content:flex-start;font-size:24px}#game #timer .track{grid-column:2}
+#game #timer::before{content:'';grid-row:1/3;width:46px;height:56px;background:url(img/icon_lantern.png) center/contain no-repeat;image-rendering:pixelated}
+#game .stats{grid-template-columns:1fr 1fr;gap:12px}
+#game .stats>div,#game .shiftclock{background:#1a110b;border:3px solid #6b4a2a;box-shadow:inset 2px 2px 0 #000;align-items:center;text-align:center;padding:10px 8px}
+#game .lbl{justify-content:center;font:normal 21px/1 "Jersey 15",var(--sans);letter-spacing:1.5px;text-transform:uppercase;color:#e8d4b0}
+#game .stats b{font-size:24px;justify-content:center;gap:8px}
+#game .stico{width:28px;height:28px;object-fit:contain;image-rendering:pixelated}#game .stico.sm{width:18px;height:18px}
+#game .shiftclock .ctop{flex-direction:column;gap:8px;margin-bottom:10px}#game .shiftclock b{font-size:34px}
+#game .msg{font:25px/1.2 "Jersey 15",var(--sans);text-align:center;background:#1a110b;border:3px solid #6b4a2a;box-shadow:inset 2px 2px 0 #000;padding:14px;min-height:0;color:var(--ink)}
+#game .msg b{font:inherit;color:var(--gold)}
+#game .result{font-size:14px;text-align:center}
+#game .choices{gap:12px}
+#game .toast{top:24px}
+@media(max-width:900px){#game .msg{font-size:20px}}
+/* game panel buttons = the intro's pixel buttons (v4.2) */
+#game .pbtn{width:100%;font-size:15px;padding:18px 10px}
+#game .pbtn.green{background:var(--green);box-shadow:inset -5px -6px 0 #1f8a35,inset 5px 5px 0 #b8ffc6,inset 0 0 0 4px var(--k)}
+#game .pbtn.done{font-size:min(17px,calc(var(--pw) * .044));white-space:nowrap;background:var(--gold);box-shadow:inset -5px -6px 0 var(--gold2),inset 5px 5px 0 #fff2b0,inset 0 0 0 4px var(--k)}
+#game .pbtn.done:active:not(:disabled),#game .pbtn.done.pressed,#game #nextBtn:active:not(:disabled),#game #nextBtn.pressed{transform:translateY(4px);background:#d9a024;box-shadow:inset 5px 6px 0 #8a5a12,inset -3px -3px 0 #ffd77a,inset 0 0 0 4px var(--k)}
+#game .choices .pbtn{font-size:24px;padding:0;min-height:84px}
+#game .choices:not(.live) .pbtn:not(.res){filter:saturate(.25) brightness(.55)}
+#game .choices .pbtn.res{cursor:default;filter:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;line-height:1}
+#game .choices .pbtn.res small{font-size:12px;opacity:.8}#game .choices .pbtn.res span{font-size:18px}
+#game .choices .pbtn.res.win{background:var(--green);box-shadow:inset -5px -6px 0 #1f8a35,inset 5px 5px 0 #b8ffc6,inset 0 0 0 4px var(--k)}
+#game .choices .pbtn.res.lose{background:var(--red);box-shadow:inset -5px -6px 0 #a82020,inset 5px 5px 0 #ffc2c2,inset 0 0 0 4px var(--k)}
+#game .choices .pbtn.res.best{background:#173d22;color:#a6ffb8;box-shadow:inset 0 0 0 4px var(--green)}
+#game .choices .pbtn.res.other{background:#3a2616;color:#d9c3a0;box-shadow:inset -5px -6px 0 #1c120a,inset 5px 5px 0 #5a3d24,inset 0 0 0 4px var(--k)}
+#game .pbtn:disabled{cursor:default}
+#game .panel>*{flex-shrink:0}
+@media (max-height:800px){
+  #game .panel{gap:10px;padding-top:calc(var(--pw) * .08)}
+  #game .stats>div,#game .shiftclock{padding:7px 8px}
+  #game .shiftclock b{font-size:28px}#game .shiftclock .ctop{gap:6px;margin-bottom:8px}
+  #game .stats b{font-size:21px}#game .lbl{font-size:19px}
+  #game #timer.on{padding:7px 12px}#game #timer::before{height:44px}
+  #game .msg{font-size:21px;padding:10px}
+  #game .pbtn{padding:14px 10px}
+}
