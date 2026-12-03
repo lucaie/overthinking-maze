@@ -292,7 +292,7 @@ button.done small{font-size:9px;opacity:.7;margin-left:6px}
 
 /* end page (v4.2): sunset outside the mine, chunky title, high-score board on the pop-up frame */
 #end{position:fixed;inset:0;max-width:none;margin:0;z-index:5;overflow:auto;
-  background:linear-gradient(rgba(12,7,4,.62),rgba(12,7,4,.28) 22%,rgba(12,7,4,0) 40%),radial-gradient(ellipse 46% 60% at 50% 50%,rgba(12,7,4,.55),rgba(12,7,4,.15) 70%,rgba(12,7,4,0)),url(img/end_bg.jpg) center/cover}
+  background:linear-gradient(205deg,rgba(14,9,18,.78),rgba(14,9,18,.45) 22%,rgba(14,9,18,.12) 42%,rgba(14,9,18,0) 58%),radial-gradient(ellipse 46% 60% at 50% 50%,rgba(12,7,4,.55),rgba(12,7,4,.15) 70%,rgba(12,7,4,0)),url(img/end_bg.jpg) center/cover}
 #end .ecol{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;padding:clamp(14px,3vh,34px) 20px 24px;gap:clamp(8px,1.6vh,14px)}
 #end .etitle{display:flex;align-items:center;gap:clamp(12px,1.4vw,22px);margin:0;filter:drop-shadow(0 6px 10px #000a)}
 #end .etitle img{height:clamp(40px,7vh,64px);image-rendering:pixelated}
@@ -373,7 +373,7 @@ button.done small{font-size:9px;opacity:.7;margin-left:6px}
 @media (prefers-reduced-motion:reduce){#end::before,#end::after,#end .ecol::before{animation:none}}
 /* soft dark halo behind the end title so the scene doesn't compete with it */
 #end .etitle{position:relative;isolation:isolate}
-#end .etitle::before{content:"";position:absolute;inset:-40% -8%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(12,7,4,.7),rgba(12,7,4,.45) 55%,rgba(12,7,4,0))}
+
 
 /* presenter bar (v4.2): pixel buttons + readable step label */
 .presbar{left:16px;bottom:16px;gap:12px;padding:8px 10px;background:#1a110be6;border:3px solid #6b4a2a;box-shadow:inset 2px 2px 0 #000,0 6px 14px #0009;opacity:.6;z-index:60}
@@ -391,3 +391,5 @@ button.done small{font-size:9px;opacity:.7;margin-left:6px}
 .presbar button{width:38px;height:38px;padding:0;display:grid;place-items:center}
 .presbar button::before{content:"";width:14px;height:16px;background:#2a1606;clip-path:polygon(0 0,100% 50%,0 100%)}
 #presPrev::before{transform:scaleX(-1)}
+
+.presbar{gap:14px;padding:8px}.presbar button{width:48px;height:48px}.presbar button::before{width:18px;height:22px}
