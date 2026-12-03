@@ -76,6 +76,7 @@
   @keyframes flick{0%{opacity:.55;transform:scale(.93)}18%{opacity:1;transform:scale(1.06)}31%{opacity:.7;transform:scale(.97)}47%{opacity:.95;transform:scale(1.04)}63%{opacity:.4;transform:scale(.9)}80%{opacity:.9;transform:scale(1.03)}100%{opacity:.55;transform:scale(.93)}}
   @keyframes flick2{0%{opacity:.8;transform:scale(1)}22%{opacity:.45;transform:scale(.92)}40%{opacity:1;transform:scale(1.07)}58%{opacity:.6;transform:scale(.95)}76%{opacity:.95;transform:scale(1.05)}100%{opacity:.8;transform:scale(1)}}
   .fuse{animation:fuse .45s steps(3) infinite alternate}
+  .fuse.f2{animation-duration:.38s;animation-delay:-.2s}
   @keyframes fuse{0%{opacity:.5;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}100%{opacity:.75;transform:scale(.9)}}
   .spk2{animation:twinkle 1.8s steps(4) infinite}
   @keyframes twinkle{0%,100%{opacity:0;transform:scale(0)}35%{opacity:1;transform:scale(1.2)}60%{opacity:0;transform:scale(0)}}
