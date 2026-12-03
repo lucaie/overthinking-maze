@@ -274,19 +274,22 @@ function tunnelGeometry() {
   const half = S / 2 - 2, c = px([0, 0]);
   const runs = m => { let s = ''; for (let y = 0; y < H; y++) for (let x = 0; x < W;) { if (!m[y * W + x]) { x++; continue; } let e = x; while (e < W && m[y * W + e]) e++; s += `<rect x="${x0 + x * U}" y="${y0 + y * U}" width="${(e - x) * U}" height="${U}"/>`; x = e; } return s; };
   const camp = blank(); fillRect(camp, c[0] - CAMP_HALF, c[1] - CAMP_HALF, c[0] + CAMP_HALF, c[1] + CAMP_HALF);
-  const all = blank(), edge = {}, edgeHi = {};
+  const all = blank(), edge = {}, edgeHi = {}, edgeTop = {};
   PATHS.forEach(n => {
     const m = blank(), seq = [[0, 0], ...T.paths[n].cells].map(px);
     for (let i = 1; i < seq.length; i++) { const [a, b] = [seq[i - 1], seq[i]]; fillRect(m, Math.min(a[0], b[0]) - half, Math.min(a[1], b[1]) - half, Math.max(a[0], b[0]) + half, Math.max(a[1], b[1]) + half); }
     const f = round(m.map((v, i) => v || camp[i])); f.forEach((v, i) => { if (v) all[i] = 1; });
     const d1 = morph(f, K1, true), d2 = morph(d1, K1, true);
     edge[n] = runs(d1.map((v, i) => v && !f[i])); edgeHi[n] = runs(d2.map((v, i) => v && !f[i]));
+    // highlight outline (hover / chosen / result): the tunnel alone, cut at the camp, drawn ON TOP so it is a closed loop
+    const hm = m.map((v, i) => v && !camp[i]), hIn = morph(hm, K1, false), hIn2 = morph(hIn, K1, false);
+    edgeTop[n] = runs(hm.map((v, i) => v && !hIn2[i]));
   });
   const campR = round(camp); campR.forEach((v, i) => { if (v) all[i] = 1; });
   const ring = morph(campR, K1, true), ringIn = morph(campR, K1, false);   // a 2-pixel gold frame on the clearing's own border
   // the free side of the camp (three tunnels, four sides): the START tag goes there
   const used = PATHS.map(n => key(T.paths[n].cells[0])), free = DIRS.find(d => !used.includes(key(d))) || [0, 1];
-  return { floor: runs(all), edge, edgeHi, ring: runs(ring.map((v, i) => v && !ringIn[i])), free };
+  return { floor: runs(all), edge, edgeHi, edgeTop, ring: runs(ring.map((v, i) => v && !ringIn[i])), free };
 }
 
 let darkF = 1;
@@ -331,15 +334,16 @@ function render(hover) {
   const tun = svg.querySelector('#tun'); if (!tun || !T) return;
   const st = px([0, 0]), fb = phase === 'feedback', digging = phase === 'dig', dark = T.night && phase === 'pick' && T.drillEnd === 'lantern';
   const sets = Object.fromEntries(PATHS.map(n => [n, new Set(T.paths[n].cells.map(key))])), any = k => k === '0,0' || PATHS.some(n => sets[n].has(k));
-  let edges = '', h = '';
+  let edges = '', tops = '', h = '';
   // carved tunnels (v4.2): pixel shapes from tunnelGeometry(); edge colour per tunnel (gold on hover, green/red in the result)
   const order = PATHS.slice().sort((a, b) => (a === T.chosen) - (b === T.chosen) || (a === hover) - (b === hover));
   order.forEach(n => {
     const chosen = T.chosen === n, hi = hover === n || ((phase === 'conf' || digging) && chosen);
     const col = fb && chosen ? (n === T.best ? '#3fdc5a' : '#ff4d4d') : hi ? '#ffc83d' : dark ? '#5a4030' : '#9a6a3c';
     edges += `<g fill="${col}">${hi || (fb && chosen) ? T.geom.edgeHi[n] : T.geom.edge[n]}</g>`;
+    if (hi || (fb && chosen)) tops += `<g fill="${col}">${T.geom.edgeTop[n]}</g>`;
   });
-  h += `<g shape-rendering="crispEdges">${edges}<g fill="url(#floor)">${T.geom.floor}</g></g>`;
+  h += `<g shape-rendering="crispEdges">${edges}<g fill="url(#floor)">${T.geom.floor}</g>${tops}</g>`;
   h += `<image href="task/img/icon_tent.png" x="${st[0] - 25}" y="${st[1] - 14}" width="50" height="26" style="pointer-events:none"/>`;
   PATHS.forEach(n => {
     const p = T.paths[n], mineDig = T.chosen === n && (digging || fb);
