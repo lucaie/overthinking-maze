@@ -9,11 +9,15 @@
 <link rel="preload" href="task/fonts/jersey-15-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="task/img/title_bg.jpg" as="image">
 <link rel="preload" href="task/img/inside_sharp.jpg" as="image">
-<link rel="stylesheet" href="task/style.css?v=20261203j">
-<link rel="stylesheet" href="task/intro.css?v=20261203j">
+<link rel="stylesheet" href="task/style.css?v=20261203k">
+<link rel="stylesheet" href="task/intro.css?v=20261203k">
 <!-- The game lives in task/: config.js (all settings), maze.js, data.js, art.js (pixel sprites), intro.js (title, instructions, quiz), game.js; images in task/img -->
 </head>
 <body>
+<div id="loadScr" style="position:fixed;inset:0;z-index:100;background:#140c0a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .5s">
+  <p style="margin:0;font:16px monospace;color:#ffc83d;letter-spacing:3px" id="loadTxt">LOADING THE MINE…</p>
+  <div style="width:240px;height:14px;border:3px solid #6b4a2a;background:#1a110b;box-shadow:inset 2px 2px 0 #000"><i id="loadBar" style="display:block;height:100%;width:0;background:#ffc83d;transition:width .2s"></i></div>
+</div>
 <section id="intro">
   <div class="stage" id="stage">
     <!-- 1. title screen -->
@@ -125,11 +129,11 @@
   <img src="task/img/cart.png" alt="" class="ph-cart">
 </div>
 <div id="presBar" class="presbar hide" aria-label="Presenter controls"><button id="presPrev">◀ PREV</button><span id="presStep"></span><button id="presNext">NEXT ▶</button></div>
-<script src="task/config.js?v=20261203j"></script>
-<script src="task/maze.js?v=20261203j"></script>
-<script src="task/data.js?v=20261203j"></script>
-<script src="task/art.js?v=20261203j"></script>
-<script src="task/intro.js?v=20261203j"></script>
-<script src="task/game.js?v=20261203j"></script>
+<script src="task/config.js?v=20261203k"></script>
+<script src="task/maze.js?v=20261203k"></script>
+<script src="task/data.js?v=20261203k"></script>
+<script src="task/art.js?v=20261203k"></script>
+<script src="task/intro.js?v=20261203k"></script>
+<script src="task/game.js?v=20261203k"></script>
 </body>
 </html>
