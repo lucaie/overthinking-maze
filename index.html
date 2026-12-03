@@ -9,8 +9,8 @@
 <link rel="preload" href="task/fonts/jersey-15-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="task/img/title_bg.jpg" as="image">
 <link rel="preload" href="task/img/inside_sharp.jpg" as="image">
-<link rel="stylesheet" href="task/style.css?v=20261203e">
-<link rel="stylesheet" href="task/intro.css?v=20261203e">
+<link rel="stylesheet" href="task/style.css?v=20261203f">
+<link rel="stylesheet" href="task/intro.css?v=20261203f">
 <!-- The game lives in task/: config.js (all settings), maze.js, data.js, art.js (pixel sprites), intro.js (title, instructions, quiz), game.js; images in task/img -->
 </head>
 <body>
@@ -61,14 +61,17 @@
   </div>
 </section>
 <div class="wrap">
-  <section id="brk" class="hide">
-    <div class="box brkbox">
-      <div class="brkicon" id="brkIcon"></div>
-      <h1 id="brkTitle" class="ptitle">SHIFT 1 OF 2</h1>
-      <p id="brkText"></p>
-      <div class="row"><button id="brkBtn" class="big">START ▶</button></div>
+  <section id="brk" class="hide"><div class="bcol">
+    <div class="brow">
+      <span class="bicow"><img id="brkIcon" class="bico" src="task/img/icon_switch.png" alt=""></span>
+      <div class="btxt">
+        <img id="brkTitle" class="bttl" src="task/img/t_dayshift.png" alt="Day shift">
+        <p id="brkSub" class="bsub"></p>
+        <ul id="brkText" class="blist"></ul>
+      </div>
     </div>
-  </section>
+    <button id="brkBtn" class="pbtn gold">START ▶</button>
+  </div></section>
 
   <section id="game" class="hide">
     <div class="board">
@@ -111,11 +114,11 @@
   </section>
 </div>
 <div id="presBar" class="presbar hide" aria-label="Presenter controls"><button id="presPrev">◀ PREV</button><span id="presStep"></span><button id="presNext">NEXT ▶</button></div>
-<script src="task/config.js?v=20261203e"></script>
-<script src="task/maze.js?v=20261203e"></script>
-<script src="task/data.js?v=20261203e"></script>
-<script src="task/art.js?v=20261203e"></script>
-<script src="task/intro.js?v=20261203e"></script>
-<script src="task/game.js?v=20261203e"></script>
+<script src="task/config.js?v=20261203f"></script>
+<script src="task/maze.js?v=20261203f"></script>
+<script src="task/data.js?v=20261203f"></script>
+<script src="task/art.js?v=20261203f"></script>
+<script src="task/intro.js?v=20261203f"></script>
+<script src="task/game.js?v=20261203f"></script>
 </body>
 </html>
