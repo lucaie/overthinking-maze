@@ -2,6 +2,7 @@
    Laid out on a fixed 1280x800 stage that intro.js scales to fit the window, so the pixel art and text stay put.
    Fonts: Jersey 15 (body), Pixelify Sans (tagline), Press Start 2P (buttons, card titles). Titles are images (task/img). */
 @font-face{font-family:"Jersey 15";src:url(fonts/jersey-15-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Jersey 10";src:url(fonts/jersey-10-latin-400-normal.woff2) format("woff2");font-display:swap}
 #intro{position:fixed;inset:0;max-width:none;margin:0;background:#0b0705;overflow:hidden;z-index:5}
 .stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center;transform:translate(-50%,-50%);overflow:hidden;font-family:"Jersey 15",var(--sans)}
 .scr{position:absolute;inset:0}

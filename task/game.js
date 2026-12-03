@@ -157,7 +157,7 @@ function endDrill(by) {
   T.tDrillEnd = now(); T.drillEnd = by; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = [];
   $('timer').classList.remove('on'); $('doneBtn').classList.add('hide'); $('fx').innerHTML = '';
   if (T.night) setDark(by === 'lantern' ? 0 : Math.max(0.15, darkF));
-  phase = 'pick'; render(); setChoices(true); $('choices').classList.remove('hide');
+  phase = 'pick'; render(); setChoices(false); $('choices').classList.remove('hide'); timers.push(setTimeout(() => { if (phase === 'pick') setChoices(true); }, 500));   // 0.5 s lockout so a double-click on DONE can't pick a tunnel
   const pm = pickMs();
   msg.innerHTML = (by === 'lantern' ? '<b>Your lantern ran out.</b> ' : '') + `Pick a tunnel with the <b>A</b> / <b>B</b> / <b>C</b> buttons (or keys) within <b>${pm / 1000}s</b>.`;
   $('pickbar').classList.add('on'); const end = T.tDrillEnd + pm;
@@ -314,7 +314,7 @@ function spotSVG(x, y, v, state) {
   if (state === 'hidden') return img('hidden') + `<text x="${x}" y="${y + 6}" text-anchor="middle" class="q">?</text>`;
   if (state === 'drilling') return img('hidden') + `<g class="spin" shape-rendering="crispEdges" fill="${COL.gold}">`
     + [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => `<rect x="${x + a * 17 - (a < 0 ? 0 : 7)}" y="${y + b * 17 - (b < 0 ? 0 : 3)}" width="7" height="3"/><rect x="${x + a * 17 - (a < 0 ? 0 : 3)}" y="${y + b * 17 - (b < 0 ? 0 : 7)}" width="3" height="7"/>`).join('') + `</g>`;
-  const lab = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), num = `<text x="${x}" y="${y + 6}" text-anchor="middle" class="val${v < 0 ? ' neg' : ''}">${lab}</text>`;
+  const lab = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), num = `<text x="${x}" y="${y + 7}" text-anchor="middle" class="val${v < 0 ? ' neg' : ''}">${lab}</text>`;
   if (v > 0) return img('gold', 36) + num;
   if (v < 0) return img('dyn', 36) + num;
   return img('rock', 32) + num;

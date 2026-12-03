@@ -111,7 +111,7 @@ label input:checked{background:var(--gold);border-color:var(--gold);box-shadow:0
 @keyframes toast{0%{opacity:1;transform:translate(-50%,0)}85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 /* board svg text */
 .q{font:700 17px var(--sans);fill:#f0dcbc;paint-order:stroke;stroke:var(--k);stroke-width:3px;pointer-events:none}
-.val{font:normal 12px var(--px);fill:#fff;paint-order:stroke;stroke:var(--k);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.val{font:normal 22px "Jersey 15",var(--sans);letter-spacing:.5px;fill:#fff;paint-order:stroke;stroke:var(--k);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
 .val.neg{fill:#ffc2b4}
 .lab{font:normal 16px var(--px);fill:var(--gold);pointer-events:none}.lab.dark{fill:var(--k)}
 .tag{font:normal 8px var(--px);fill:#fff3dc;pointer-events:none}
@@ -223,3 +223,9 @@ button.done small{font-size:9px;opacity:.7;margin-left:6px}
   #game .msg{font-size:21px;padding:10px}
   #game .pbtn{padding:14px 10px}
 }
+
+/* numbers in Jersey (feedback: the blocky pixel digits were hard to read) */
+#game .stats b{font-family:"Jersey 15",var(--sans);font-weight:normal;font-size:34px}
+#game .shiftclock b{font:normal 92px/.9 "Jersey 10",var(--sans);letter-spacing:2px}   /* clock: blocky but readable */
+#game .choices .pbtn.res span{font:normal 26px "Jersey 15",var(--sans)}
+@media (max-height:800px){#game .stats b{font-size:30px}#game .shiftclock b{font-size:74px}}
