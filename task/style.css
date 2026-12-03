@@ -383,3 +383,7 @@ button.done small{font-size:9px;opacity:.7;margin-left:6px}
 .presbar button:active:not(:disabled){transform:translateY(2px);background:#d9a024}
 .presbar button:disabled{filter:grayscale(.8) brightness(.6);cursor:default}
 .presbar span{font:normal 20px "Jersey 15",var(--sans);color:#f3e2c2;min-width:170px;text-align:center;text-shadow:1px 1px 0 #000}
+/* presenter bar: just two small triangle buttons, faint until hovered */
+.presbar{gap:8px;padding:6px;opacity:.25}.presbar:hover,.presbar:focus-within{opacity:1}
+.presbar button{font-size:12px;padding:9px 11px;line-height:1}
+.presbar .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);min-width:0}
