@@ -74,22 +74,22 @@
     <div class="board">
       <div class="toast" id="toast"></div>
       <div class="card" id="conf"><div class="box confbox"><div class="sub">How sure are you that you picked the best tunnel?</div><div class="confbtns" id="confBtns"></div><div class="conflabels"><span id="confLo"></span><span id="confHi"></span></div></div></div>
-      <svg id="svg" viewBox="0 0 600 600" role="img" aria-label="The mine"></svg>
+      <div class="bw"><svg id="svg" viewBox="0 0 600 600" role="img" aria-label="The mine"></svg></div>
     </div>
     <aside class="panel box">
       <div class="shift" id="sShift">–</div>
       <div class="shiftclock" id="shiftclock"><div class="ctop"><span class="lbl">SHIFT TIME LEFT</span><b id="sClock">–</b></div><div class="track"><i id="cbar"></i></div></div>
       <div class="stats">
         <div><span class="lbl">ROUND</span><b id="sRound">–</b></div>
-        <div class="goldstat"><span class="lbl">GOLD</span><b><span data-icon="bars:1"></span><span id="sGold" class="gold">0</span></b></div>
+        <div class="goldstat"><span class="lbl">GOLD</span><b><img class="stico" src="task/img/tile_gold.png" alt=""><span id="sGold" class="gold">0</span></b></div>
       </div>
-      <div class="timer" id="timer"><span class="lbl"><span data-icon="lantern:1"></span> LANTERN OIL</span><div class="track"><i id="bar"></i></div></div>
+      <div class="timer" id="timer"><span class="lbl">LANTERN OIL</span><div class="track"><i id="bar"></i></div></div>
       <div class="timer pick" id="pickbar"><span class="lbl">⏳ PICK A TUNNEL</span><div class="track"><i id="pbar"></i></div></div>
       <p class="result" id="result"></p>
       <p class="msg" id="msg"></p>
-      <button id="doneBtn" class="big done hide" disabled>DONE DRILLING ▶ <small>(SPACE)</small></button>
-      <div class="choices" id="choices"><button id="chA" disabled>A</button><button id="chB" disabled>B</button><button id="chC" disabled>C</button></div>
-      <button id="nextBtn" class="hide big">NEXT ROUND ▶</button>
+      <button id="doneBtn" class="pbtn done hide" disabled>DONE DRILLING ▶</button>
+      <div class="choices" id="choices"><button id="chA" class="pbtn" disabled>A</button><button id="chB" class="pbtn" disabled>B</button><button id="chC" class="pbtn" disabled>C</button></div>
+      <button id="nextBtn" class="pbtn hide">NEXT ROUND ▶</button>
       <button id="exitBtn" class="ghost hide">Exit demo</button>
     </aside>
   </section>

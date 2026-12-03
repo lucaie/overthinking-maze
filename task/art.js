@@ -93,7 +93,7 @@ const ART = (() => {
     return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="40" height="40"><g transform="scale(2.5)" shape-rendering="crispEdges">${rects(g)}</g></pattern>`;
   }
   const patterns = tile('dirt', '#563a22', [[.16, '#47301b'], [.26, '#64442a'], [.29, '#3c2817']], 11, [[3, 4, '#7d5a38', '#3c2817'], [11, 10, '#7d5a38', '#3c2817'], [7, 13, '#6e5034', '#3c2817']])
-    + tile('floor', '#21150c', [[.12, '#2b1b10'], [.18, '#170e07']], 5, [[5, 6, '#33221a', '#170e07'], [12, 11, '#33221a', '#170e07']]);
+    + tile('floor', '#4b3b37', [[.14, '#56453f'], [.24, '#3f312e']], 5, [[5, 6, '#68564e', '#2c2220'], [12, 11, '#68564e', '#2c2220']]);   // carved tunnel floor (v4.2: same cool brown as the rock, a bit lighter)
 
   const sym = id => { const s = sprites[id]; return `<symbol id="${id}" viewBox="0 0 ${s.w} ${s.h}" shape-rendering="crispEdges">${rects(s.grid)}</symbol>`; };
   document.body.insertAdjacentHTML('afterbegin',
