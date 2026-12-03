@@ -1,6 +1,7 @@
 // ============================================================
 // INTRO (v4.2): title screen -> the cart rolls into the mine -> instructions -> quiz pop-up.
 // The quiz must be all correct to start; wrong answers show red with a hint and can be retried.
+// Answer order is shuffled for each player (data-j keeps each answer's original index).
 // comp_attempts (logged) = 1 + number of wrong answers clicked (1 = all right first time).
 // Loaded after art.js, before game.js (game.js reads quizOk() and quizWrong).
 // ============================================================
@@ -37,7 +38,7 @@ const quizOk = () => quizSolved.every(Boolean);
 
   // quiz
   $('quizQs').innerHTML = QUIZ.map((x, i) => `<div class="qq" data-q="${i}"><div class="lg">${i + 1}. ${x.q}</div>`
-    + x.a.map((a, j) => `<button class="qopt" data-j="${j}"><i class="r"></i>${a}</button>`).join('') + `<div class="why"></div></div>`).join('');
+    + shuffle(x.a.map((a, j) => [a, j])).map(([a, j]) => `<button class="qopt" data-j="${j}"><i class="r"></i>${a}</button>`).join('') + `<div class="why"></div></div>`).join('');
   $('quizQs').addEventListener('click', e => {
     const b = e.target.closest('.qopt'); if (!b || b.disabled) return;
     const box = b.closest('.qq'), i = +box.dataset.q, j = +b.dataset.j, x = QUIZ[i];
