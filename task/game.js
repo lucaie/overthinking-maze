@@ -342,7 +342,6 @@ function render(hover) {
     const chosen = T.chosen === n, hi = hover === n || ((phase === 'conf' || digging) && chosen);
     const col = fb && chosen ? (n === T.best ? '#3fdc5a' : '#ff4d4d') : hi ? '#ffc83d' : dark ? '#5a4030' : '#9a6a3c';
     edges += `<g fill="${col}">${hi || (fb && chosen) ? T.geom.edgeHi[n] : T.geom.edge[n]}</g>`;
-    if (hi || (fb && chosen)) tops += `<g fill="${col}">${T.geom.edgeTop[n]}</g>`;
   });
   h += `<g shape-rendering="crispEdges">${edges}<g fill="url(#floor)">${T.geom.floor}</g>${tops}</g>`;
   h += `<image href="task/img/icon_tent.png" x="${st[0] - 25}" y="${st[1] - 14}" width="50" height="26" style="pointer-events:none"/>`;
