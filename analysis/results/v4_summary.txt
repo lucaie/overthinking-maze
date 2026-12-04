@@ -1,0 +1,33 @@
+Game v4.2b-mine. Balanced cost per drill = 6 gold (maximises gold per day shift). SIG_MU = 2.38
+
+PER ROUND
+                               clicks  drill_s  best   gold  lantern_end
+agent         shift gap                                                 
+Balanced      day   different    1.65     3.04  0.78  40.84         0.00
+                    similar      1.81     3.27  0.53  19.85         0.00
+              night different    0.71     1.70  0.51  27.08         0.67
+                    similar      0.71     1.70  0.40  17.47         0.71
+Overthinker   day   different    2.84     4.75  0.96  47.06         0.00
+                    similar      4.21     6.71  0.66  22.16         0.00
+              night different    1.04     2.18  0.58  31.89         0.85
+                    similar      1.05     2.19  0.43  18.12         0.98
+Under-thinker day   different    0.00     0.69  0.34  16.74         0.00
+                    similar      0.00     0.69  0.33  15.94         0.00
+              night different    0.00     0.69  0.33  15.63         0.00
+                    similar      0.00     0.69  0.33  16.01         0.00
+
+PER 150-S SHIFT (mean over 300 sessions x 2 shifts)
+                     rounds   gold
+agent         shift               
+Balanced      day      16.5  500.3
+              night    19.0  423.3
+Overthinker   day      13.1  451.5
+              night    17.9  447.5
+Under-thinker day      22.0  359.6
+              night    22.0  348.0
+
+Median night lantern (s of drilling)
+agent
+Balanced         2.13
+Overthinker      2.99
+Under-thinker    2.00
