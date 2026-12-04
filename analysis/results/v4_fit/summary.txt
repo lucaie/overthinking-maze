@@ -1,0 +1,5 @@
+Parameter recovery: 150 simulated players, v4 session (D-N-D-N, 150 s shifts), median 71 rounds and 127 stop/drill decisions each
+  c: r = 0.97, median absolute error = 0.31 gold
+  tau: r(log true, log fitted) = 0.78, median relative error = 29%
+  beta: r(log true, log fitted) = 0.83, median relative error = 25%
+  trade-off: Spearman(c error, tau error) = -0.22  (near 0 = c and tau are told apart)
