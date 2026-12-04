@@ -513,13 +513,13 @@ async function end(preview = PRESENT) {
   // leaderboard: the first FINISHED game on this device counts (an accidental refresh doesn't lock someone out)
   const d = deviceInfo(), firstFinished = !(d.finished > 0); d.finished = (d.finished || 0) + 1; saveDevice(d);
   const me = { player: pid, session: sessionId, gold: total, name: '', counts: firstFinished };
-  sendSummary({ player: pid, session: sessionId, device_session: deviceSession, first_session: me.counts, gold: total, rounds: log.filter(r => r.block !== 'practice').length, version: CFG.version, name: '' });
+  sendSummary({ player: pid, session: sessionId, device_session: deviceSession, first_session: me.counts, gold: total, rounds: log.filter(r => r.block !== 'practice').length, version: CFG.version, source: SOURCE, name: '' });
   $('boardBody').innerHTML = '<tr><td colspan="3">Loading the leaderboard…</td></tr>';
   let top = await fetchTop(); renderBoard(top, me);
   $('nameRow').classList.toggle('hide', !me.counts);
   $('nameBtn').onclick = async () => {
     const nm = $('nameIn').value.trim().slice(0, 12).toUpperCase(); if (!nm) return;
-    me.name = nm; sendSummary({ player: pid, session: sessionId, device_session: deviceSession, first_session: true, gold: total, name: nm, version: CFG.version });
+    me.name = nm; sendSummary({ player: pid, session: sessionId, device_session: deviceSession, first_session: true, gold: total, name: nm, version: CFG.version, source: SOURCE });
     renderBoard(top, me); $('nameNote').textContent = 'You\'re on the board as "' + nm + '".';
   };
 }
