@@ -7,8 +7,18 @@ const $ = id => document.getElementById(id);   // DOM helper, also used by game.
 
 // --- Device code: random, made once per browser, no personal data ---
 const DEVICE_KEY = 'goldmine_device';
+// ?src=friends|student|traveller|reddit|...  -> saved as `source` on every row (how the player found the game)
+// ?newplayer -> fresh device code, for a new person playing on the same computer (e.g. your laptop)
+const URLQ = new URLSearchParams(location.search);
+const SOURCE = (URLQ.get('src') || 'direct').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30) || 'direct';
+let NEW_PLAYER = URLQ.has('newplayer');
 function deviceInfo() {
   let d = null; try { d = JSON.parse(localStorage.getItem(DEVICE_KEY)); } catch (e) { }
+  if (NEW_PLAYER) {                                   // once per page load; drop the flag so a reload keeps this code
+    d = null; NEW_PLAYER = false;
+    URLQ.delete('newplayer'); const q = URLQ.toString();
+    try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash); } catch (e) { }
+  }
   if (!d || !d.code) {
     const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = new Uint8Array(8); crypto.getRandomValues(r);
     const s = [...r].map(x => A[x % A.length]).join('');
@@ -23,7 +33,7 @@ function makeRow(o) {
   const ic = T.clicks.map((c, i) => i ? c.t - T.clicks[i - 1].t : c.t), awayMs = T.away.reduce((s, a) => s + a.to - a.from, 0);
   const row = {
     // design
-    player: pid, session: sessionId, device_session: deviceSession, version: CFG.version, round: roundNo, block: T.block, shift: T.night ? 'night' : 'day',
+    player: pid, session: sessionId, device_session: deviceSession, version: CFG.version, source: SOURCE, round: roundNo, block: T.block, shift: T.night ? 'night' : 'day',
     night: T.night, lantern_ms: T.night ? dlMs : '', natural_drill_ms: naturalMs,
     shift_index: T.block === 'practice' ? 0 : +T.block.slice(5),
     lantern_basis: T.night ? lanternBasis : '', lantern_basis_n: T.night ? lanternBasisN : '', lantern_basis_median_ms: T.night ? lanternBasisMs : '', gap_cond: T.prob.gapCond, gap: T.prob.gap, sd: CFG.sd,
