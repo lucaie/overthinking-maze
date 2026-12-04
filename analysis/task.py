@@ -15,7 +15,7 @@ LEVELS = ['low', 'mid', 'high']
 def load_config(path=ROOT / 'task' / 'config.js'):
     """Read `const CFG = {...};` from config.js into a dict."""
     s = Path(path).read_text()
-    s = re.sub(r'//[^\n]*', '', s)                              # drop comments
+    s = re.sub(r'(^|\s)//[^\n]*', r'\1', s, flags=re.M)         # drop comments (not the // in URLs)
     s = s[s.index('{'):s.rindex('}') + 1]
     s = re.sub(r'([{,]\s*)([A-Za-z_]\w*)\s*:', r'\1"\2":', s)   # quote keys
     s = s.replace("'", '"')
