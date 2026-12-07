@@ -134,5 +134,3 @@ Findings of model v1 are in [`analysis/README.md`](analysis/README.md).
 
 ## Run
 Open `index.html` in a browser (keep the `task/` folder next to it), or serve it with GitHub Pages (Settings → Pages → Deploy from branch → `main` / root).
-
-> Permission to collect classmates' pilot data for the class project was confirmed (Nov 30).
