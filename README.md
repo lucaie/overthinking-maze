@@ -2,7 +2,7 @@
 
 A small browser task for studying **overthinking as deliberation beyond the value of computation**. Part of a COGS 188D final project (Option 3, Project B: policy compression, Prof. Lucy Lai, UCSD, fall 2026).
 
-The design is Mouselab-MDP style (Callaway, Lieder, Krueger & Griffiths, 2017), themed as an arcade-style gold mine (original pixel art drawn in code, `task/art.js`). It focuses on **computational cost** (following Prof. Lai's feedback): how much do people look before choosing, depending on how different the options are, and does a time limit on looking help those who look too much? Policy complexity and the memory walk (v2.x) are left for future work. Full design: the project design notes (v3 design).
+The design is Mouselab-MDP style (Callaway, Lieder, Krueger & Griffiths, 2017), themed as an arcade-style gold mine (original pixel art drawn in code, `task/art.js`). It focuses on **computational cost**: how much do people look before choosing, depending on how different the options are, and does a time limit on looking help those who look too much? Policy complexity and the memory walk (v2.x) are left for future work. Full design: the project design notes (v3 design).
 
 Current version: **v4.2-mine** (new intro + board art; v4.1-mine = same rules with the old intro; v4-mine = 3-min shifts and 2 night practice rounds, played briefly on Dec 1) (`task/`). Play it at https://lucaie.github.io/overthinking-maze/
 
