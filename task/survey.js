@@ -6,8 +6,8 @@
 //   Part 2  Ruminative Responses Scale, brooding (Treynor et al., 2003) rrs1..rrs5 1-4
 //   Part 3  Intolerance of Uncertainty Scale, IUS-12 (Carleton et al., 2007) ius1..ius12 1-5
 // No items are reverse-scored. Every click is sent at once to the Google Sheet as a
-// {type:'summary'} row (leaderboard tab, same player + session as the game), so partial
-// answers are kept. The receiver merges non-empty fields, so no Apps Script change is needed.
+// {type:'survey'} row: "survey" tab, one row per player + session (same as the game), updated with
+// each answer, so partial answers are kept. Needs the receiver.gs version with the survey tab.
 // ?survey = standalone link for people who already played: uses the device code saved in
 // this browser, or asks for the code from their end screen.
 // ============================================================
@@ -58,7 +58,7 @@ function svSend(extra = {}) {
   const store = 'goldmine_survey_' + svWho.player + '_' + svWho.session;
   try { localStorage.setItem(store, JSON.stringify(svAns)); } catch (e) { }
   clearTimeout(svTimer);
-  const go = () => post({ type: 'summary', player: svWho.player, session: svWho.session, survey_version: SURVEY_VERSION,
+  const go = () => post({ type: 'survey', player: svWho.player, session: svWho.session, survey_version: SURVEY_VERSION,
     survey_source: svWho.standalone ? 'link' : 'game', survey_page: svPage + 1, survey_ms: Math.round(performance.now() - svT0), ...svAns, ...extra });
   if (Object.keys(extra).length) go(); else svTimer = setTimeout(go, 400);
 }
