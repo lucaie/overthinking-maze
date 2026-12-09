@@ -2,13 +2,14 @@
  * Google Apps Script for the Gold Mine game. Setup steps: sheet/SETUP.md
  *  - POST {type:'round', ...}   -> one row in the "data" tab (new columns are added automatically)
  *  - POST {type:'summary', ...} -> one row per game in the "leaderboard" tab (updated if the player adds a name)
+ *  - POST {type:'survey', ...}  -> one row per questionnaire in the "survey" tab (updated with every answer)
  *  - GET  ?top=10               -> JSON {top:[{player, session, name, gold}]}, first finished game per device only
  *
  * v2 (built for many simultaneous players): round rows are appended WITHOUT a lock (appendRow is safe
  * when several happen at once) using a cached header; the lock is only taken when a new column must be
  * added to the header, and for leaderboard updates (once or twice per game).
  */
-const DATA = 'data', BOARD = 'leaderboard';
+const DATA = 'data', BOARD = 'leaderboard', SURVEY = 'survey';
 
 function doPost(e) {
   try {
@@ -16,6 +17,7 @@ function doPost(e) {
     const type = row.type || 'round'; delete row.type;
     row.received_at = new Date().toISOString();
     if (type === 'summary') withLock(() => upsertSummary(row));
+    else if (type === 'survey') withLock(() => upsertSummary(row, SURVEY));
     else appendRound(row);
     return ContentService.createTextOutput('ok');
   } catch (err) {
@@ -70,8 +72,8 @@ function appendRound(row) {
   sh.appendRow(head.map(h => cell(row[h])));   // no lock: appendRow is safe with simultaneous writes
 }
 
-function upsertSummary(row) {
-  const sh = sheet(BOARD), head = extendHeader(sh, Object.keys(row));
+function upsertSummary(row, name) {
+  const sh = sheet(name || BOARD), head = extendHeader(sh, Object.keys(row));
   const vals = sh.getDataRange().getValues(), pc = head.indexOf('player'), sc = head.indexOf('session');
   for (let i = 1; i < vals.length; i++) {
     if (String(vals[i][pc]) === String(row.player) && String(vals[i][sc]) === String(row.session)) {
