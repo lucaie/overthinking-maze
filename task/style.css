@@ -393,3 +393,37 @@ button.done small{font-size:9px;opacity:.7;margin-left:6px}
 #presPrev::before{transform:scaleX(-1)}
 
 .presbar{gap:14px;padding:8px}.presbar button{width:48px;height:48px}.presbar button::before{width:18px;height:22px}
+
+/* questionnaire (v4.3): blurred-sunset intro, framed paper pages; Jersey 15 for reading, stretched Jersey 10 for headings */
+#svIntro,#svThanks{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:#120b07;overflow:hidden}
+#svIntro::before,#svThanks::before{content:"";position:fixed;inset:0;background:linear-gradient(rgba(12,7,4,.6),rgba(12,7,4,.6)),url(img/end_bg.jpg) center/cover;z-index:-1}
+.svwrap{text-align:center;padding:20px}
+.svttl{font:normal 44px var(--px);color:var(--gold);text-shadow:4px 4px 0 var(--gold2),8px 8px 0 var(--k);margin:0 0 30px}
+.svbig{font:normal 46px/1.05 "Jersey 10",var(--sans);color:#fff3dc;text-shadow:3px 3px 0 #000}
+.str{display:inline-block;transform:scaleX(1.15)}
+.svsm{font:normal 28px "Jersey 15",var(--sans);color:#e8d4b0;text-shadow:2px 2px 0 #000;margin:16px 0 0;min-height:0}
+#svIntro .pbtn,#svIntro .row{margin-top:30px}#svIntro .row{display:flex;gap:12px;justify-content:center}
+#survey{position:fixed;inset:0;z-index:6;overflow:auto;background:#120b07 url(img/end_bg.jpg) center/cover fixed;display:flex;justify-content:center;align-items:center;padding:12px 16px;box-sizing:border-box}
+.svframe{box-sizing:border-box;width:min(880px,100%);border:42px solid transparent;border-image:url(img/pop_frame.png) 70 fill / 42px stretch;padding:4px 10px 8px;filter:drop-shadow(0 8px 0 rgba(0,0,0,.6))}
+.svhd{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}
+.svhd .t{font:normal 15px var(--px);color:var(--gold);text-shadow:3px 3px 0 #000}
+.svhd .c,.svft span{font:normal 24px "Jersey 15",var(--sans);color:#e8d4b0;text-shadow:2px 2px 0 #000}
+.svprog{display:flex;gap:6px;margin-bottom:14px}.svprog i{flex:1;height:12px;background:#1a110b;border:3px solid var(--k);box-shadow:inset 2px 2px 0 #000}
+.svprog i.f{background:var(--gold);box-shadow:inset -2px -2px 0 var(--gold2),inset 2px 2px 0 #fff2b0}
+.svpaper{background:#f3e2c2;border:4px solid var(--k);box-shadow:inset -4px -4px 0 #d9bf8f,inset 4px 4px 0 #fff6e2;padding:16px 26px 8px}
+.svq{font:normal 36px/1.05 "Jersey 10",var(--sans);color:#2a1a0e;margin:0}.svq .str{display:block;width:calc(100% / 1.15);transform-origin:0 0}
+.svs{font:normal 22px "Jersey 15",var(--sans);color:#7a5c3c;margin:2px 0 6px}
+.svit{padding:14px 0 10px;border-top:3px dashed #cfb284}.svit p{font:normal 27px/1.15 "Jersey 15",var(--sans);color:#2a1a0e;margin:0 0 10px}
+.svsc{display:grid;gap:10px}
+.svo{font:normal 16px var(--px);min-height:50px;padding:0;color:#2a1a0e;background:#fffaf0;border:3px solid var(--k);border-radius:0;box-shadow:inset -3px -3px 0 #d9c8a8,inset 3px 3px 0 #fff,0 3px 0 var(--k)}
+.svo:hover{background:#fff1cc}
+.svo.on{background:var(--gold);box-shadow:inset -3px -3px 0 var(--gold2),inset 3px 3px 0 #fff2b0,0 3px 0 var(--k)}
+.svlb{display:flex;justify-content:space-between;gap:20px;font:normal 21px "Jersey 15",var(--sans);color:#7a5c3c;margin-top:6px}.svlb span:last-child{text-align:right}
+.svft{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+#svNext{font-size:14px;padding:16px 26px}
+.svprog i.gap{margin-left:8px}
+.svscale{display:flex;justify-content:space-between;gap:20px;font:normal 22px "Jersey 15",var(--sans);color:#7a5c3c;margin:4px 0 4px}.svscale span:last-child{text-align:right}
+.svit{padding:12px 0 12px}.svit p{margin:0 0 9px}
+.svft #svCount{flex:1;text-align:center}.svft .pbtn{font-size:13px;padding:15px 22px}.invis{visibility:hidden}
+@media (max-height:880px){.svit{padding:8px 0}.svit p{font-size:25px;margin-bottom:7px}.svo{min-height:44px}.svframe{border-width:34px;padding:0 8px 4px}.svhd{margin-bottom:8px}.svprog{margin-bottom:10px}.svpaper{padding:12px 24px 6px}.svft{margin-top:10px}.svq{font-size:33px}}
+@media (max-height:740px){.svit{padding:5px 0}.svit p{font-size:23px}.svo{min-height:40px}}

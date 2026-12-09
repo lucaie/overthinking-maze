@@ -18,7 +18,7 @@ const COL = { gold: '#ffc83d' };
 const QS = new URLSearchParams(location.search), PRESENT = QS.has('demo');
 
 // --- Session state ---
-let pid = '', sessionId = '', deviceSession = '', demo = false, plan = [], seg = 0, segRound = 0, roundNo = 0, compAttempts = 0;
+let surveyDone = false, pid = '', sessionId = '', deviceSession = '', demo = false, plan = [], seg = 0, segRound = 0, roundNo = 0, compAttempts = 0;
 let dlMs = CFG.dlDefault, naturalMs = '', T = null, total = 0, log = [], phase = 'intro', timers = [], raf = null, gapQueue = [];
 let shiftEnd = null, clock = null, shownGold = 0, bestRound = null, myName = '', mineOrder = [], mineXf = {}, warned = [];
 let freshMine = 0, mineSeen = {}, dayMines = [], replay = [];          // matched mines: night shift replays the previous day shift's mines
@@ -498,7 +498,10 @@ $('presPrev').onclick = () => presGo(seg - 1); $('presNext').onclick = () => pre
 document.addEventListener('keydown', e => { if (!PRESENT || $('presBar').classList.contains('hide')) return; if (e.key === 'PageDown') { e.preventDefault(); presGo(seg + 1); } else if (e.key === 'PageUp') { e.preventDefault(); presGo(seg - 1); } });
 
 async function end(preview = PRESENT) {
-  clearTimers(); stopClock(); phase = 'end'; show(['end']);
+  clearTimers(); stopClock();
+  // questionnaire first (real games only; not in the presenter demo, ?endtest or practice demos)
+  if (!preview && !demo && !surveyDone) { runSurvey({ player: pid, session: sessionId }, () => { surveyDone = true; end(preview); }); return; }
+  phase = 'end'; show(['end']);
   $('endGold').textContent = total; $('endCode').textContent = pid; showSummary();
   $('endCode').parentElement.classList.toggle('hide', PRESENT);
   if (preview) {   // ?endtest: load the real leaderboard, save nothing
@@ -525,7 +528,7 @@ async function end(preview = PRESENT) {
 }
 
 // Warn before refreshing / closing mid-game (finished rounds are already saved; this prevents accidental exits)
-window.addEventListener('beforeunload', e => { if (!demo && !['intro', 'end'].includes(phase)) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (!demo && !['intro', 'end', 'survey'].includes(phase)) { e.preventDefault(); e.returnValue = ''; } });
 
 $('startBtn').onclick = start; $('exitBtn').onclick = () => exitDemo('Demo exited. Nothing was saved.');
 $('verNote').textContent = 'Game version ' + CFG.version;
@@ -534,4 +537,5 @@ if (PRESENT) {   // presenter demo: bar from the first page, steps follow the pr
   startPresent(); seg = 0; presLabel();
   $('howBtn').addEventListener('click', () => { seg = 1; presLabel(); }); $('readyBtn').addEventListener('click', () => { seg = 2; presLabel(); }); $('backBtn').addEventListener('click', () => { seg = 1; presLabel(); });
 }
-if (QS.has('endtest')) { demo = true; pid = 'TEST'; total = 123; log = []; end(true); }
+if (QS.has('survey')) startSurveyLink();
+else if (QS.has('endtest')) { demo = true; pid = 'TEST'; total = 123; log = []; end(true); }

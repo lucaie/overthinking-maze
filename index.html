@@ -9,8 +9,8 @@
 <link rel="preload" href="task/fonts/jersey-15-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="task/img/title_bg.jpg" as="image">
 <link rel="preload" href="task/img/inside_sharp.jpg" as="image">
-<link rel="stylesheet" href="task/style.css?v=20261203o">
-<link rel="stylesheet" href="task/intro.css?v=20261203o">
+<link rel="stylesheet" href="task/style.css?v=20261208b">
+<link rel="stylesheet" href="task/intro.css?v=20261208a">
 <!-- The game lives in task/: config.js (all settings), maze.js, data.js, art.js (pixel sprites), intro.js (title, instructions, quiz), game.js; images in task/img -->
 <link rel="preload" href="task/fonts/press-start-2p-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"LoadPx";src:url(task/fonts/press-start-2p-latin-400-normal.woff2) format("woff2");font-display:block}
@@ -123,6 +123,25 @@
     </details>
   </div></section>
 </div>
+<!-- questionnaire (task/survey.js): intro pop-up, 3 pages, thank-you for the ?survey link -->
+<section id="svIntro" class="hide"><div class="svwrap">
+  <div class="svttl" id="svIntroTitle">ALMOST DONE!</div>
+  <div class="svbig" id="svIntroTxt"></div>
+  <p class="svsm">About 3 minutes · no right or wrong answers</p>
+  <div class="row hide" id="svCodeRow"><input type="text" id="svCodeIn" maxlength="9" placeholder="ABCD-1234" aria-label="Your code"><button id="svCodeBtn" class="pbtn gold">GO ▶</button></div>
+  <p class="svsm" id="svCodeNote"></p>
+  <button id="svStart" class="pbtn gold">START ▶</button>
+</div></section>
+<section id="survey" class="hide"><div class="svframe">
+  <div class="svhd"><div class="t">BEFORE YOUR SCORE</div><div class="c" id="svPart"></div></div>
+  <div class="svprog" id="svProg"></div>
+  <div class="svpaper" id="svCard"><p class="svq"><span class="str" id="svTitle"></span></p><div class="svscale" id="svScale"></div><div id="svItems"></div></div>
+  <div class="svft"><button id="svBack" class="pbtn ghost">◀ BACK</button><span id="svCount"></span><button id="svNext" class="pbtn gold" disabled>NEXT ▶</button></div>
+</div></section>
+<section id="svThanks" class="hide"><div class="svwrap">
+  <div class="svttl">THANK YOU!</div>
+  <div class="svbig"><span class="str">Your answers are saved.</span><br><span class="str">You can close this tab.</span></div>
+</div></section>
 <div id="phoneScr" class="hide" role="dialog" aria-label="Please use a computer">
   <img src="task/img/title.png" alt="The Gold Mine" class="ph-title">
   <div class="ph-box">
@@ -134,11 +153,12 @@
   <img src="task/img/cart.png" alt="" class="ph-cart">
 </div>
 <div id="presBar" class="presbar hide" aria-label="Presenter controls"><button id="presPrev" aria-label="Previous page"></button><span id="presStep" class="sr"></span><button id="presNext" aria-label="Next page"></button></div>
-<script src="task/config.js?v=20261203o"></script>
-<script src="task/maze.js?v=20261203o"></script>
-<script src="task/data.js?v=20261203o"></script>
-<script src="task/art.js?v=20261203o"></script>
-<script src="task/intro.js?v=20261203o"></script>
-<script src="task/game.js?v=20261203o"></script>
+<script src="task/config.js?v=20261208a"></script>
+<script src="task/maze.js?v=20261208a"></script>
+<script src="task/data.js?v=20261208a"></script>
+<script src="task/art.js?v=20261208a"></script>
+<script src="task/intro.js?v=20261208a"></script>
+<script src="task/survey.js?v=20261208c"></script>
+<script src="task/game.js?v=20261208a"></script>
 </body>
 </html>
