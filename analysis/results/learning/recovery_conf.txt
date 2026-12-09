@@ -1,0 +1,7 @@
+Stop + confidence recovery: 30 simulated players
+  s: Spearman 0.69, median abs error 1.63
+  sd: Spearman 0.69, median abs error 0.97
+  c: Spearman 0.87, median abs error 0.66
+  tau: Spearman 0.82, median abs error 0.27
+  delta: Spearman 0.41, median abs error 0.77
+  trade-off sd error vs c error: Spearman 0.63  (stop-only M5: 0.82)

@@ -8,6 +8,8 @@ Models:
   M0  no learning:        c, tau, delta                          (3 parameters)
   M1  cost learning:      c(n) = c_inf + (c0 - c_inf) exp(-n / lam), n = shift rounds played so far
                           c0, c_inf, lam, tau, delta                 (5)
+  M4  wrong spot noise:   assumed spot SD fitted (tunnel spread true): sd, c, tau, delta   (4)
+  M5  both wrong:         tunnel spread and spot SD fitted: s, sd, c, tau, delta        (5)
   M3  fixed wrong belief: sigma_mu fitted, no learning: s, c, tau, delta   (4)
   M2  belief learning:    c fixed, sigma_mu^2(n) = (kappa s0^2 + sum of squared tunnel deviations seen)
                                                    / (kappa + tunnels seen)
@@ -33,17 +35,19 @@ K = np.arange(1, ST + 1)
 L = {'A': 0, 'B': 1, 'C': 2}
 
 
-def voc_k(n, s, sig2):
+def voc_k(n, s, sig2, sd2=None):
     """Vectorised blinkered VOC. n, s: (D, 3); sig2: (D,). Returns (D, ST): best over tunnels for each k."""
-    prec = 1 / sig2[:, None] + n / SD ** 2
-    mu = (M / sig2[:, None] + s / SD ** 2) / prec
+    SD2 = np.full(len(n), SD ** 2) if sd2 is None else np.broadcast_to(sd2, (len(n),)).astype(float)
+    prec = 1 / sig2[:, None] + n / SD2[:, None]
+    mu = (M / sig2[:, None] + s / SD2[:, None]) / prec
     var = 1 / prec; Vt = s + (ST - n) * mu
     out = np.full((len(n), ST), -np.inf)
     for x in range(NP):
         u = ST - n[:, x]; other = np.max(np.delete(Vt, x, axis=1), axis=1)
         kk = K[None, :]; ok = kk <= u[:, None]
-        b = 1 + (u[:, None] - kk) * (1 / SD ** 2) / (1 / var[:, x, None] + kk / SD ** 2)
-        sd = b * np.sqrt(kk * SD ** 2 + kk ** 2 * var[:, x, None])
+        q = SD2[:, None]
+        b = 1 + (u[:, None] - kk) * (1 / q) / (1 / var[:, x, None] + kk / q)
+        sd = b * np.sqrt(kk * q + kk ** 2 * var[:, x, None])
         d = (Vt[:, x, None] - other[:, None]) / sd
         v = other[:, None] + (Vt[:, x, None] - other[:, None]) * norm.cdf(d) + sd * norm.pdf(d) - np.maximum(Vt[:, x], other)[:, None]
         out = np.maximum(out, np.where(ok, v, -np.inf))
@@ -91,6 +95,12 @@ def make_nll(P, model):
         elif model == 'M1':
             c0, cinf, llam, ltau, delta = th
             ce = cinf + (c0 - cinf) * np.exp(-P['nround'] / np.exp(llam)) + delta * P['rush']; vk = fixed
+        elif model == 'M4':                                    # wrong belief about spot noise
+            lsd, c, ltau, delta = th
+            ce = c + delta * P['rush']; vk = voc_k(P['n'], P['s'], np.full(len(P['y']), TRUE_SIG ** 2), np.exp(lsd) ** 2)
+        elif model == 'M5':                                    # wrong beliefs about tunnel spread AND spot noise
+            ls, lsd, c, ltau, delta = th
+            ce = c + delta * P['rush']; vk = voc_k(P['n'], P['s'], np.full(len(P['y']), np.exp(ls) ** 2), np.exp(lsd) ** 2)
         elif model == 'M3':
             ls, c, ltau, delta = th
             ce = c + delta * P['rush']; vk = voc_k(P['n'], P['s'], np.full(len(P['y']), np.exp(ls) ** 2))
@@ -105,10 +115,14 @@ def make_nll(P, model):
 
 STARTS = {'M0': [[0, np.log(1), 1], [1, np.log(0.5), 0], [-1, np.log(2), 3]],
           'M1': [[-1, 0, np.log(5), np.log(1), 1], [-2, 1, np.log(20), np.log(1), 1], [0, 0.5, np.log(10), np.log(2), 0]],
+          'M4': [[np.log(2), 0, np.log(1), 1], [np.log(5), 0, np.log(1), 1], [np.log(10), 0.5, np.log(2), 0]],
+          'M5': [[np.log(2.4), np.log(2), 0, np.log(1), 1], [np.log(5), np.log(5), 0, np.log(1), 1], [np.log(3), np.log(10), 0.5, np.log(2), 0]],
           'M3': [[np.log(2.4), 0, np.log(1), 1], [np.log(6), 0, np.log(1), 1], [np.log(15), 0.5, np.log(2), 0]],
           'M2': [[np.log(4), np.log(10), 0, np.log(1), 1], [np.log(8), np.log(30), 0.5, np.log(1), 1], [np.log(3), np.log(3), 0, np.log(2), 0]]}
 BOUNDS = {'M0': [(-5, 30), (np.log(0.02), np.log(30)), (-10, 30)],
           'M1': [(-5, 30), (-5, 30), (np.log(0.5), np.log(200)), (np.log(0.02), np.log(30)), (-10, 30)],
+          'M4': [(np.log(0.5), np.log(30)), (-5, 30), (np.log(0.02), np.log(30)), (-10, 30)],
+          'M5': [(np.log(0.5), np.log(30)), (np.log(0.5), np.log(30)), (-5, 30), (np.log(0.02), np.log(30)), (-10, 30)],
           'M3': [(np.log(0.5), np.log(30)), (-5, 30), (np.log(0.02), np.log(30)), (-10, 30)],
           'M2': [(np.log(0.5), np.log(30)), (np.log(0.3), np.log(1000)), (-5, 30), (np.log(0.02), np.log(30)), (-10, 30)]}
 

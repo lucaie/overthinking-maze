@@ -1,0 +1,9 @@
+M5 recovery: 43 simulated players, median 189 decisions, 2.9 drills/round
+  s: Spearman 0.37, median abs error 2.99
+  sd: Spearman 0.54, median abs error 2.00
+  c: Spearman 0.78, median abs error 1.07
+  tau: Spearman 0.59, median abs error 0.48
+  delta: Spearman 0.44, median abs error 0.82
+  trade-off s error vs c error: Spearman 0.27
+  trade-off sd error vs c error: Spearman 0.82
+  trade-off s error vs sd error: Spearman 0.33
