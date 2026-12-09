@@ -1,0 +1,6 @@
+M3 recovery: 58 simulated players, median 224 decisions, 4.2 drills/round
+  s: r = 0.53  (log scale)
+  c: r = 0.45
+  tau: r = 0.68  (log scale)
+  delta: r = 0.26
+  trade-off: Spearman(s error, c error) = 0.02

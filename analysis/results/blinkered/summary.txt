@@ -1,0 +1,32 @@
+Check: max |blinkered(k=1) - myopic| = 0.00e+00  (should be ~0)
+
+PER ROUND, DAY SHIFT (no lantern), 40 shifts per cell
+                  drills              best         gold_per_shift
+gap            different similar different similar               
+model     cost                                                   
+blinkered 0.05      4.03    8.67      0.99    0.85          351.0
+          0.10      3.93    7.55      0.99    0.83          373.0
+          0.20      3.48    5.88      0.98    0.75          411.0
+          0.50      3.00    4.33      0.94    0.69          444.0
+          1.00      2.60    3.86      0.96    0.62          459.0
+          2.00      2.18    2.87      0.91    0.55          483.0
+          3.00      1.93    2.44      0.88    0.57          499.0
+          4.00      1.88    2.28      0.85    0.61          497.0
+          6.00      1.67    1.78      0.77    0.50          496.0
+          8.00      0.00    0.00      0.34    0.33          359.0
+myopic    0.05      3.86    8.04      1.00    0.84          374.0
+          0.10      3.54    6.10      1.00    0.77          406.0
+          0.20      3.40    5.70      0.98    0.73          410.0
+          0.50      2.98    4.53      0.98    0.65          445.0
+          1.00      2.45    3.60      0.94    0.67          475.0
+          2.00      2.13    2.88      0.92    0.62          491.0
+          3.00      1.89    2.30      0.85    0.58          508.0
+          4.00      1.82    2.25      0.87    0.53          502.0
+          6.00      1.58    1.77      0.82    0.53          511.0
+          8.00      0.00    0.00      0.33    0.33          349.0
+myopic: gold-maximising cost = 6.0 (gold/shift 511)
+blinkered: gold-maximising cost = 3.0 (gold/shift 499)
+
+Real players, day shifts (n = 25, v4.1-v4.2): mean drills per round  different 5.15  similar 6.98
+
+Mean best VOC by planned drills k, similar mine after 1 drill per tunnel:  k=1: 1.05  k=2: 1.44  k=3: 1.65  k=4: 1.79  k=5: 1.88  k=6: 1.95  k=7: 2.00

@@ -1,0 +1,57 @@
+data: gold_mine_2026-12-08.csv  ->  results: analysis/results/gold_mine_2026-12-08_v4
+
+=== 1. DATA CHECKS ===
+versions kept: {'v4.1-mine': 931, 'v4.2b-mine': 231, 'v4.2-mine': 96}  (excluded: {'v3.2-mine': 286, 'v3.3-mine': 141, 'v4-mine': 63})
+32 players, 36 games; complete (4 shifts): 25, incomplete: 5
+repeat games on the same device (kept, dropped in robustness): ['766T-C687#2', '8TSU-BDG2#2', 'RCT2-NGJD#2', 'WLM7-NQUC#3', 'XM9H-KS8G#2']
+main sample: 25 complete games, 1073 shift rounds, 10 rounds per shift (median)
+shift order: {1.0: 'day', 2.0: 'night', 3.0: 'day', 4.0: 'night'}
+pick timeouts: 0.2%
+possible accidental picks (pick < 300 ms): 50 rounds (4.7%)
+night rounds ended by the lantern: 67%
+lantern / previous day-shift median drilling: median 0.60 (range 0.56-1.78; 0.60 = as designed); lantern 7.0 s median
+time away from the tab: median 0 s per game; games > 60 s: 0
+games that almost never drilled (< 0.5 drills/round): ['795M-36Z9#1']
+
+=== 2. PREDICTION 1: drilling and accuracy on similar vs different mines (day shifts) ===
+  drills per round, different -> similar: 5.11 -> 6.71 (diff +1.60; 22/25 players up; Wilcoxon p = 0.000)
+  drilling time (s), different -> similar: 9.60 -> 12.93 (diff +3.33; 23/25 players up; Wilcoxon p = 0.000)
+  P(best tunnel), different -> similar: 0.93 -> 0.65 (diff -0.28; 1/25 players up; Wilcoxon p = 0.000)
+  P(best) by drills, different: 0: 37% (n=30), 1: 50% (n=6), 2: 100% (n=10), 3: 91% (n=44), 4: 100% (n=39), 5-6: 98% (n=54), 7+: 98% (n=45)
+  P(best) by drills, similar: 0: 33% (n=30), 2: 40% (n=5), 3: 37% (n=27), 4: 74% (n=27), 5-6: 75% (n=55), 7+: 68% (n=88)
+
+=== 3. PREDICTION 2: the lantern (night shifts) ===
+gold per shift by shift (D1 N1 D2 N2), mean over players: 243 332 340 396
+rounds per shift (D1 N1 D2 N2): 7.8 11.2 10.7 13.2
+Main contrast: night 1 vs the mean of day 1 and day 2 (brackets it in time):
+  gold per shift, days -> night 1: 291.52 -> 332.48 (diff +40.96; 18/25 players up; Wilcoxon p = 0.002)
+  gold change night 1 vs surrounding days: median +10% per player
+  rounds per shift, days -> night 1: 9.26 -> 11.16 (diff +1.90; 25/25 players up; Wilcoxon p = 0.000)
+Secondary: night 2 vs day 2 (night 2 has no later day shift, so learning may favour it):
+  gold per shift, day 2 -> night 2: 340.44 -> 396.00 (diff +55.56; 21/25 players up; Wilcoxon p = 0.002)
+Drills and accuracy, day vs night, by mine type (per-player means):
+  similar: drills, day -> night: 6.71 -> 3.50 (diff -3.21; 0/25 players up; Wilcoxon p = 0.000)
+  similar: P(best), day -> night: 0.65 -> 0.57 (diff -0.08; 10/25 players up; Wilcoxon p = 0.100)
+  similar: gold per round, day -> night: 20.36 -> 19.44 (diff -0.92; 9/25 players up; Wilcoxon p = 0.067)
+  different: drills, day -> night: 5.11 -> 3.38 (diff -1.72; 0/25 players up; Wilcoxon p = 0.000)
+  different: P(best), day -> night: 0.93 -> 0.85 (diff -0.08; 3/25 players up; Wilcoxon p = 0.020)
+  different: gold per round, day -> night: 45.87 -> 43.20 (diff -2.67; 7/25 players up; Wilcoxon p = 0.019)
+  drills cut by the lantern, different -> similar: 1.72 -> 3.21 (diff +1.48; 21/25 players up; Wilcoxon p = 0.000)
+Individual differences: does the lantern help heavy drillers more?
+  day drills per round vs gold change night 1 (%): Spearman rho = 0.42, p = 0.037, n = 25
+
+=== 4. MATCHED MINES: same mine, same player, day vs night ===
+459 matched pairs from 25 games
+  similar: choice changed in 48%; drills 5.9 -> 3.2; best 61% -> 56%; gold/round 19.6 -> 19.1
+  different: choice changed in 23%; drills 4.5 -> 3.1; best 88% -> 80%; gold/round 43.6 -> 41.0
+  gold per round on matched mines, day -> night (per player): 32.95 -> 31.43 (diff -1.52; 5/25 players up; Wilcoxon p = 0.011)
+
+=== 5. ROBUSTNESS ===
+without possible accidental picks (< 300 ms): 25 games, 1023 rounds
+  drills, different -> similar: 5.10 -> 6.71 (diff +1.61; 22/25 players up; Wilcoxon p = 0.000)
+  P(best), different -> similar: 0.93 -> 0.65 (diff -0.28; 1/25 players up; Wilcoxon p = 0.000)
+  gold per shift, days -> night 1: 282.92 -> 326.52 (diff +43.60; 18/25 players up; Wilcoxon p = 0.001)
+without repeat games: 20 games, 857 rounds
+  drills, different -> similar: 5.23 -> 6.87 (diff +1.64; 18/20 players up; Wilcoxon p = 0.000)
+  P(best), different -> similar: 0.91 -> 0.67 (diff -0.24; 1/20 players up; Wilcoxon p = 0.000)
+  gold per shift, days -> night 1: 282.55 -> 328.45 (diff +45.90; 15/20 players up; Wilcoxon p = 0.003)

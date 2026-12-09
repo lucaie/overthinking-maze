@@ -21,7 +21,7 @@ except NameError:                                   # running inside the noteboo
     ROOT = Path.cwd().parent if Path.cwd().name == "analysis" else Path.cwd()
 DATA_FILE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].endswith(".csv") else "data/gold_mine_2026-12-03.csv"
 SRC = ROOT / DATA_FILE
-VERSIONS = ["v4.1-mine", "v4.2-mine", "v4.2b-mine"]  # same rules; v4-mine had 3-min shifts
+VERSIONS = ["v4.1-mine", "v4.2-mine", "v4.2b-mine", "v4.3-mine"]  # same rules; v4-mine had 3-min shifts
 PICK_MIN_MS = 300                                    # faster picks = possible accidental (v4.1/v4.2 button position)
 SIM_CSV = ROOT / "analysis/results/v4_sim.csv"       # from v4_sim.py, for the model-vs-people plot
 OUT = ROOT / "analysis/results" / (SRC.stem + "_v4")

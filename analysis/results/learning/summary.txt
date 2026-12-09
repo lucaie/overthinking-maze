@@ -1,0 +1,5 @@
+24 players. Total AIC: M0 2419, M1 2417, M2 2361
+Best model per player: M2 12, M0 9, M1 3
+M0 no learning: median c -0.11, delta (rush) 0.67
+M1 cost learning: median c0 -0.16 -> c_inf -0.02, lambda 4.3 rounds, delta 0.55
+M2 belief learning: median starting prior SD 9.50 (true 2.38), kappa 36.4 tunnels, c -0.09, delta 1.39
