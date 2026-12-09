@@ -30,7 +30,7 @@ const nextGap = () => { if (!gapQueue.length) gapQueue = shuffle(Object.keys(CFG
 const now = () => performance.now();
 const later = (f, ms) => timers.push(setTimeout(f, ms));
 function clearTimers() { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); $('timer').classList.remove('on'); $('pickbar').classList.remove('on'); }
-function show(ids) { ['intro', 'brk', 'game', 'end'].forEach(s => $(s).classList.toggle('hide', !ids.includes(s))); }
+function show(ids) { ['intro', 'brk', 'game', 'end'].forEach(s => $(s).classList.toggle('hide', !ids.includes(s))); ['svIntro', 'survey', 'svThanks'].forEach(s => $(s).classList.add('hide')); }
 
 // ---------- Session plan ----------
 function buildPlan() {
@@ -57,6 +57,7 @@ function runSegment() {
     if (s.night) replay = shuffle(dayMines); else dayMines = [];
     shiftEnd = now() + CFG.shiftMs; startClock(); show(['game']); newRound();
   }
+  else if (s.kind === 'survey') svPreview(s.v);
   else end();
   if (PRESENT) presLabel();
 }
@@ -476,10 +477,13 @@ function startPresent() {   // presenter demo: one day shift, one night shift, t
   buildPlan();   // sets up the mine order used by shift rounds
   plan = [{ kind: 'intro', v: 'title' }, { kind: 'intro', v: 'rules' }, { kind: 'intro', v: 'quiz' },
     { kind: 'break', id: 'shift', part: 1, night: false }, { kind: 'shift', part: 1, night: false },
-    { kind: 'break', id: 'shift', part: 2, night: true }, { kind: 'shift', part: 2, night: true }, { kind: 'end' }];
+    { kind: 'break', id: 'shift', part: 2, night: true }, { kind: 'shift', part: 2, night: true },
+    { kind: 'survey', v: 'intro' }, ...SV_PAGES.map((_, i) => ({ kind: 'survey', v: i })), { kind: 'end' },
+    { kind: 'survey', v: 'linkcode' }, { kind: 'survey', v: 'thanks' }];
   $('presBar').classList.remove('hide');
 }
-const PRES_NAMES = ['Title', 'How to play', 'Quiz', 'Day shift: intro', 'Day shift', 'Night shift: intro', 'Night shift', 'Leaderboard'];
+const PRES_NAMES = ['Title', 'How to play', 'Quiz', 'Day shift: intro', 'Day shift', 'Night shift: intro', 'Night shift', 'Questionnaire: intro',
+  ...SV_PAGES.map((_, i) => `Questionnaire ${i + 1}/${SV_PAGES.length}`), 'Leaderboard', '?survey link: code screen', '?survey link: thank you'];
 function introShow(v) {   // presenter: jump between the intro pages
   show(['intro']); phase = 'intro';
   $('titleScr').classList.toggle('go', v !== 'title'); $('howBtn').disabled = v !== 'title';

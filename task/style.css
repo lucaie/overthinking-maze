@@ -427,3 +427,7 @@ button.done small{font-size:9px;opacity:.7;margin-left:6px}
 .svft #svCount{flex:1;text-align:center}.svft .pbtn{font-size:13px;padding:15px 22px}.invis{visibility:hidden}
 @media (max-height:880px){.svit{padding:8px 0}.svit p{font-size:25px;margin-bottom:7px}.svo{min-height:44px}.svframe{border-width:34px;padding:0 8px 4px}.svhd{margin-bottom:8px}.svprog{margin-bottom:10px}.svpaper{padding:12px 24px 6px}.svft{margin-top:10px}.svq{font-size:33px}}
 @media (max-height:740px){.svit{padding:5px 0}.svit p{font-size:23px}.svo{min-height:40px}}
+/* statements in a plain font (easier to read than pixel type for 23 items) */
+.svit p{font:500 21px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;color:#2a1a0e}
+@media (max-height:880px){.svit p{font-size:20px!important}}
+@media (max-height:740px){.svit p{font-size:19px!important}}

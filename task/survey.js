@@ -54,6 +54,7 @@ function svShow(id) { ['svIntro', 'survey', 'svThanks'].forEach(s => $(s).classL
 
 // send everything answered so far (debounced: quick re-clicks become one request)
 function svSend(extra = {}) {
+  if (svWho.preview) return;
   const store = 'goldmine_survey_' + svWho.player + '_' + svWho.session;
   try { localStorage.setItem(store, JSON.stringify(svAns)); } catch (e) { }
   clearTimeout(svTimer);
@@ -65,6 +66,7 @@ function svSend(extra = {}) {
 function svRender() {
   const pg = SV_PAGES[svPage], P = SURVEY[pg.pi];
   $('svPart').textContent = `Part ${pg.pi + 1} of ${SURVEY.length}`;
+  $('svHead').textContent = svWho.standalone ? 'QUESTIONNAIRE' : 'BEFORE YOUR SCORE';
   $('svProg').innerHTML = SV_PAGES.map((x, i) => `<i class="${i <= svPage ? 'f' : ''}${i && SV_PAGES[i - 1].pi !== x.pi ? ' gap' : ''}"></i>`).join('');
   $('svTitle').textContent = P.title;
   $('svScale').innerHTML = `<span>1 = ${P.lo}</span><span>${P.n} = ${P.hi}</span>`;
@@ -87,7 +89,7 @@ function svCount() {
   const pg = SV_PAGES[svPage], P = SURVEY[pg.pi], n = P.items.slice(pg.a, pg.b).filter((_, i) => svAns[P.key + (pg.a + i + 1)]).length;
   const all = SURVEY.reduce((t, Q) => t + Q.items.length, 0), done = SURVEY.reduce((t, Q) => t + Q.items.filter((_, i) => svAns[Q.key + (i + 1)]).length, 0);
   $('svCount').textContent = `${done} of ${all} answered`;   // NEXT still needs every item on this screen
-  $('svNext').disabled = n < pg.b - pg.a;
+  $('svNext').disabled = !svWho.preview && n < pg.b - pg.a;
 }
 
 // who: {player, session, standalone}; done: called when all pages are answered
@@ -124,4 +126,25 @@ function startSurveyLink() {
     $('svCodeRow').classList.add('hide'); $('svStart').classList.remove('hide');
     begin(c.slice(0, 4) + '-' + c.slice(4)); $('svStart').click();
   };
+}
+
+// --- presenter demo (?demo): every questionnaire screen as its own step; nothing is saved, NEXT is never locked ---
+function svPreview(v) {
+  svWho = { player: 'demo', session: '', preview: true, standalone: v === 'linkcode' || v === 'thanks' }; svT0 = performance.now();
+  show([]); phase = 'survey';
+  $('svCodeRow').classList.add('hide'); $('svStart').classList.remove('hide'); $('svCodeNote').textContent = '';
+  if (v === 'intro') {
+    $('svIntroTitle').textContent = 'ALMOST DONE!';
+    $('svIntroTxt').innerHTML = '<span class="str">Answer a short questionnaire</span><br><span class="str">to see your score.</span>';
+    $('svStart').onclick = () => presGo(seg + 1); svShow('svIntro');
+  } else if (v === 'linkcode') {
+    $('svIntroTitle').textContent = 'ONE MORE THING!';
+    $('svIntroTxt').innerHTML = '<span class="str">Type the code from the end of</span><br><span class="str">your game to start.</span>';
+    $('svCodeRow').classList.remove('hide'); $('svStart').classList.add('hide'); $('svCodeBtn').onclick = () => presGo(seg + 1); svShow('svIntro');
+  } else if (v === 'thanks') svShow('svThanks');
+  else {
+    if (v === 0) svAns = {};
+    svPage = v; svShow('survey'); svRender();
+    $('svBack').onclick = () => presGo(seg - 1); $('svNext').onclick = () => presGo(seg + 1);
+  }
 }
