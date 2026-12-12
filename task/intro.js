@@ -2,7 +2,7 @@
 // Then quietly preload every other picture, so later pages (rules, game, breaks, end) appear instantly.
 (() => {
   const I = 'task/img/', first = ['title_bg.jpg', 'title.png', 'cart.png', 'howtoplay.png', 'inside_sharp.jpg', 'icon_tent.png', 'icon_pickrock.png', 'icon_switch.png', 'icon_lantern.png', 'tile_gold.png', 'tile_rock.png', 'tile_dynamite.png'];
-  const later = ['board_bg.jpg', 'panel_top.png', 'panel_mid.png', 'panel_bot.png', 'pop_frame.png', 'brk_day.jpg', 'brk_night.jpg', 'brk_bulbs.png', 't_dayshift.png', 't_nightshift.png', 't_practice.png',
+  const later = ['board_bg2.jpg', 'panel_top.png', 'panel_mid.png', 'panel_bot.png', 'pop_frame.png', 'brk_day.jpg', 'brk_night.jpg', 'brk_bulbs.png', 't_dayshift.png', 't_nightshift.png', 't_practice.png',
     'tile_hidden.png', 'end_bg.jpg', 'end_glow.png', 'end_sp1.png', 'end_sp2.png', 't_youmined.png', 't_gold.png', 't_highscores.png'];
   const load = f => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = I + f; (im.decode ? im.decode().then(r, r) : 0); });
   const fonts = ['16px "Press Start 2P"', '24px "Jersey 15"', '24px "Jersey 10"', '600 20px "Pixelify Sans"'].map(f => document.fonts ? document.fonts.load(f) : 0);
@@ -29,7 +29,17 @@ const quizOk = () => quizSolved.every(Boolean);
 
 (() => {
   const stage = $('stage'), RMI = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fit = () => { const s = Math.min(innerWidth / 1280, innerHeight / 800); stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
+  // the stage (text, cards, buttons) is fitted inside the window; the pictures behind it are scaled up a further --k so they
+  // fill the window edge to edge (cropping a little art instead of leaving dark bars when the window isn't 16:10)
+  const fit = () => {
+    const s = Math.min(innerWidth / 1280, innerHeight / 800);
+    const padX = (innerWidth / s - 1280) / 2, padY = (innerHeight / s - 800) / 2;   // window space beyond the stage, in stage px
+    // pictures scale about (640, 304) (the camera-move origin), so each side needs its own share of the extra scale
+    // capped: normal laptop/browser shapes fill completely; very odd shapes (near-square, ultrawide) keep dark edges
+    // rather than zooming the picture in so far that it looks wrong
+    const k = Math.min(1.3, 1 + Math.max(padX / 640, padY / 304, padY / 496));
+    stage.style.transform = `translate(-50%,-50%) scale(${s})`; stage.style.setProperty('--k', k.toFixed(4));
+  };
   addEventListener('resize', fit); fit();
   // phones: the board is too small to play on, so stop here and ask for a computer (tablets and laptops pass)
   const phone = Math.min(screen.width, screen.height) < 600 && matchMedia('(pointer:coarse)').matches;
@@ -51,7 +61,7 @@ const quizOk = () => quizSolved.every(Boolean);
   // title -> instructions: the camera moves forward into the mine and stops there; the zoomed title scene stays as the
   // background of the instructions (titleScr is never hidden), then the cards fade in
   $('howBtn').onclick = () => {
-    $('howBtn').disabled = true; $('titleScr').classList.add('go'); $('intro').classList.add('go');
+    $('howBtn').disabled = true; $('titleScr').classList.add('go');
     setTimeout(() => {
       $('instrScr').classList.remove('hide');
       requestAnimationFrame(() => requestAnimationFrame(() => $('instrScr').classList.remove('pre')));

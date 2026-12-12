@@ -4,13 +4,12 @@
 @font-face{font-family:"Jersey 15";src:url(fonts/jersey-15-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Jersey 10";src:url(fonts/jersey-10-latin-400-normal.woff2) format("woff2");font-display:swap}
 #intro{position:fixed;inset:0;max-width:none;margin:0;background:#0b0705;overflow:hidden;z-index:5}
-.stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center;transform:translate(-50%,-50%);overflow:hidden;font-family:"Jersey 15",var(--sans)}
+.stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center;transform:translate(-50%,-50%);overflow:visible;font-family:"Jersey 15",var(--sans)}
 .scr{position:absolute;inset:0}
-/* edge fill: when the window isn't 16:10, the bars beside the stage show a dim, blurred copy of the mine instead of flat black.
-   It zooms with the title -> instructions camera move so the edges keep matching the picture. */
-#intro .edgefill{position:absolute;inset:-80px;background:url(img/title_bg.jpg) center/cover;filter:blur(28px) brightness(.45);transform-origin:50% 38%}
-#intro.go .edgefill{transition:transform 2s cubic-bezier(.4,0,.35,1);transform:scale(2)}
-.stage{box-shadow:0 0 60px 20px #0b070599}
+/* fill the window: pictures get an extra scale --k (set in intro.js) so they cover the whole window; text stays in the stage.
+   Same origin as the camera move, so the zoomed title and the sharp instructions picture still line up exactly. */
+#titleScr .zoom{scale:var(--k,1);transform-origin:50% 38%}
+#instrScr .bg.sharp{scale:var(--k,1);transform-origin:50% 38%}
 .scr .bg,.zoom{position:absolute;inset:0}
 .scr .bg{background-size:cover;background-position:center;image-rendering:pixelated}
 
@@ -63,7 +62,7 @@
 .foot .warn{color:var(--gold)}
 
 /* quiz */
-.quizw{position:absolute;inset:0;background:rgba(6,4,2,.74);z-index:3;display:flex;align-items:center;justify-content:center}
+.quizw{position:absolute;inset:-600px -900px;background:rgba(6,4,2,.74);z-index:3;display:flex;align-items:center;justify-content:center}
 .qpanel{width:680px;box-sizing:border-box;border:30px solid transparent;border-image:url(img/panel.png) 60 fill stretch;padding:4px 14px;color:var(--ink)}
 .qpanel h2{font:normal 17px var(--px);color:var(--gold);text-align:center;margin:4px 0 14px;text-shadow:2px 2px 0 var(--k)}
 .qq{margin-bottom:8px}.qq .lg{font-size:22px;margin-bottom:3px}
@@ -102,7 +101,7 @@
 /* when the zoom ends, swap in a sharpened copy of exactly the same view (invisible swap, crisper picture) */
 #instrScr .bg.sharp{background-size:100% 100%;transition:opacity .3s .4s}
 #instrScr.pre .bg.sharp{opacity:0}
-@media (prefers-reduced-motion:reduce){#intro.go .edgefill{transition:none}#titleScr.go .ttl{transition:opacity .3s;opacity:0}#titleScr.go .zoom{transition:none}#instrScr .htp,#instrScr .icards,#instrScr .ready,#instrScr .foot{transition:opacity .4s}}
+@media (prefers-reduced-motion:reduce){#titleScr.go .ttl{transition:opacity .3s;opacity:0}#titleScr.go .zoom{transition:none}#instrScr .htp,#instrScr .icards,#instrScr .ready,#instrScr .foot{transition:opacity .4s}}
 
 /* phone guard: shown instead of the game on small touch screens (title-page scene, message panel, the gold cart on the rails) */
 #phoneScr{position:fixed;inset:0;z-index:50;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:5vh 22px 2vh;box-sizing:border-box;text-align:center;color:#f3e2c2;font-family:"Jersey 15",sans-serif;

@@ -250,7 +250,7 @@ function buildBoard() {
   const BIG = 4000;   // rock and darkness cover the whole board area, whatever its shape
   svg.innerHTML = `<defs><radialGradient id="lamp" gradientUnits="userSpaceOnUse" cx="${c[0]}" cy="${c[1]}" r="${W}">`
     + DARK_STEPS.map(([o], k) => `<stop id="ls${k}" offset="${o}" stop-color="${k < 1 ? '#ff9a2e' : '#000'}" stop-opacity="0"/>`).join('') + `</radialGradient>`
-    + `</defs>`   // the rock itself is the board image behind the svg (task/img/board_bg.jpg)
+    + `</defs>`   // the rock itself is the board image behind the svg (task/img/board_bg2.jpg: right rock wall mirrored from the left so both sides match)
     + `<rect id="dark" x="${-BIG}" y="${-BIG}" width="${2 * BIG}" height="${2 * BIG}" fill="url(#lamp)"/><g id="tun"></g><g id="fx"></g>`;
 }
 // viewBox matches the board area's shape (wide or tall), with the tunnels' square in the middle
