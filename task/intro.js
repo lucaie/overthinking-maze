@@ -51,7 +51,7 @@ const quizOk = () => quizSolved.every(Boolean);
   // title -> instructions: the camera moves forward into the mine and stops there; the zoomed title scene stays as the
   // background of the instructions (titleScr is never hidden), then the cards fade in
   $('howBtn').onclick = () => {
-    $('howBtn').disabled = true; $('titleScr').classList.add('go');
+    $('howBtn').disabled = true; $('titleScr').classList.add('go'); $('intro').classList.add('go');
     setTimeout(() => {
       $('instrScr').classList.remove('hide');
       requestAnimationFrame(() => requestAnimationFrame(() => $('instrScr').classList.remove('pre')));
